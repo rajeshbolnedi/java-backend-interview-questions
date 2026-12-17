@@ -1,6 +1,6 @@
 # SQL, Databases & JPA/Hibernate
 
-58 questions. Each answer is one or two technical points.
+60 questions. Each answer is one or two technical points.
 
 ### SQL Queries
 
@@ -28,6 +28,16 @@
 
   - `SELECT email, COUNT(*) FROM customer GROUP BY email HAVING COUNT(*) > 1`.
   - To see the rows, join that result back to the table on the duplicated key.
+
+- **How do you get the most recent transaction for each account?**
+
+  - `SELECT * FROM (SELECT t.*, ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY txn_time DESC) AS rn FROM transaction t) x WHERE rn = 1`.
+  - `PARTITION BY` restarts the numbering on each account, and `ORDER BY txn_time DESC` makes the newest row number 1. An index on `(account_id, txn_time)` supports that ordering.
+
+- **What is the difference between `ROW_NUMBER()`, `RANK()`, and `DENSE_RANK()`?**
+
+  - `ROW_NUMBER` assigns a unique number to every row, even when the ordered values are equal.
+  - `RANK` gives ties the same number and then skips: 1, 1, 3. `DENSE_RANK` does not skip: 1, 1, 2.
 
 - **What does an index make easier and what does it make harder?**
 

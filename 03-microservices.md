@@ -1,6 +1,6 @@
 # Microservices
 
-56 questions. Each answer is one or two technical points.
+58 questions. Each answer is one or two technical points.
 
 ### Fundamentals
 
@@ -295,3 +295,13 @@
 
   - The SPA calls the API with a bearer access token. Every instance validates the signature locally.
   - No session is stored. Authorization is the scopes inside the token.
+
+- **How do you use the OAuth 2.0 client-credentials flow when one service calls another?**
+
+  - The caller sends its own client id and secret to the token endpoint and gets an access token. No user is involved.
+  - It calls the other service with `Authorization: Bearer`. That service checks the signature and requires the scope for the operation.
+
+- **How does mTLS work between two microservices, and what does the receiver check?**
+
+  - TLS is Transport Layer Security. Mutual TLS means the caller also presents a certificate, so both sides prove who they are.
+  - The receiver trusts the certificate only if it chains to a known CA, is unexpired, and names a service that is allowed to call. A failed check ends the connection before the controller runs.

@@ -1,6 +1,6 @@
 # Core Java
 
-176 questions. Each answer is one or two technical points.
+180 questions. Each answer is one or two technical points.
 
 ### Java Versions & New Features
 
@@ -300,6 +300,16 @@
   - `HashMap` is for one thread. `synchronizedMap` locks the entire map on every call, and iteration still needs a manual lock.
   - `ConcurrentHashMap` locks per bin, does not allow null, and readers do not block writers.
 
+- **What is a hash collision, and where is the hash value generated?**
+
+  - A collision is two unequal keys whose hash codes select the same bucket.
+  - The key's own `hashCode()` produces the number. `HashMap` mixes it and masks it down to a bucket index, then `equals` finds the matching entry in that bucket.
+
+- **Why does `ConcurrentHashMap` reject null keys and null values?**
+
+  - `get` returns null when the key is absent. A stored null value would look the same, so a missing key and a null value cannot be told apart.
+  - `HashMap` can live with that because one thread owns the map. `ConcurrentHashMap` rejects null so the result of `get` is unambiguous.
+
 - **What is a fail-fast iterator, and when does it throw `ConcurrentModificationException`?**
 
   - The iterator stores the collection's mod count and checks it on each step.
@@ -532,6 +542,16 @@
 
   - `volatile` guarantees that a later read sees the latest write, and it orders the surrounding memory accesses.
   - `count++` is a read, an add, and a write. Another thread can run between those steps. `AtomicInteger` or a lock covers the whole increment.
+
+- **What is the difference between `volatile`, `synchronized`, and `AtomicInteger`?**
+
+  - `volatile` publishes one read or write to other threads. It does not make a read-modify-write atomic.
+  - `synchronized` lets one thread into a block and also publishes the writes. `AtomicInteger` updates a single counter with compare-and-swap, without locking the surrounding code.
+
+- **What is the difference between `ExecutorService.submit()` and `execute()`?**
+
+  - `execute` accepts a `Runnable` and returns nothing. An exception from the task goes to the thread's uncaught handler.
+  - `submit` accepts a `Runnable` or a `Callable` and returns a `Future`. The result, or the exception, is stored for the caller to read with `get`.
 
 - **How do you size a `ThreadPoolExecutor`, and why avoid `Executors.newFixedThreadPool` in production?**
 

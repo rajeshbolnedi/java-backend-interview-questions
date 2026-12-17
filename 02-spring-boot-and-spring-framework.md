@@ -1,6 +1,6 @@
 # Spring Boot & Spring Framework
 
-113 questions. Each answer is one or two technical points.
+117 questions. Each answer is one or two technical points.
 
 ### Basics & Core Concepts
 
@@ -152,6 +152,11 @@
   - It binds a prefix such as `app.kafka` to a typed object, with validation.
   - Register it with `@EnableConfigurationProperties` or `@ConfigurationPropertiesScan`. It replaces a pile of `@Value` fields.
 
+- **How do you map a nested YAML block into Java with `@ConfigurationProperties`?**
+
+  - The prefix class holds the group, and a nested class holds the child keys. Field names match the YAML keys.
+  - `app.connection.timeout` binds to `timeout` on a `Connection` object inside `AppProperties`. The nested type needs a setter or a JavaBean structure so Boot can bind it.
+
 - **How do you externalize configuration in Spring Boot (`application.properties` / `application.yml`)?**
 
   - `application.properties` or `application.yml` sits in the jar. The same keys can be overridden by a file outside the jar, an environment variable, or a command-line argument.
@@ -161,6 +166,11 @@
 
   - A profile is a named set of beans and properties, such as `dev` or `prod`.
   - `application-prod.yml` holds the properties. `@Profile("prod")` holds the beans. Activate it with `spring.profiles.active`.
+
+- **How do you activate the right profile when the same jar is deployed to Dev, UAT, QA, and Production?**
+
+  - The image does not change. The platform sets `SPRING_PROFILES_ACTIVE=prod`, or the start command passes `--spring.profiles.active=prod`.
+  - Only `application-prod.yml` is applied on top of the shared file. Dev secrets are not in the production deployment.
 
 - **How do you manage multi-environment configuration in Spring Boot?**
 
@@ -248,6 +258,11 @@
 
   - `@PathVariable` is a segment of the path, such as `/claims/{id}`. `@RequestParam` is a query parameter.
   - `@RequestBody` is the deserialized body, usually JSON.
+
+- **A consumer already calls `/api/v1/accounts`, and a new consumer needs a different contract. How do you add it without breaking the first consumer?**
+
+  - Leave `/api/v1` unchanged and add `/api/v2` for the new request and response. Both controllers call the same service method.
+  - The service speaks the domain object. Each version maps its own JSON onto that object, so the business rule is not copied.
 
 - **What is the difference between `application.properties` and `application.yml`?**
 
@@ -513,6 +528,11 @@
 
   - Actuator exposes operational endpoints. `health`, `info`, and `metrics` are the ones I turn on.
   - `management.endpoints.web.exposure.include` controls the list. Health can be public. `env` and `heapdump` stay authenticated, or off.
+
+- **How does the Actuator health endpoint work, and how do you add a check for one dependency?**
+
+  - `GET /actuator/health` runs every `HealthIndicator`. The aggregate is UP only when all of them are UP. The datasource indicator is included once JDBC is on the classpath.
+  - A custom check is a `HealthIndicator` bean that returns `Health.up()` or `Health.down(exception)`. The dependency is `spring-boot-starter-actuator`.
 
 - **What is WebSocket, and how does Spring Boot support it? What is `@ServerEndpoint`?**
 
