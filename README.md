@@ -1,6 +1,6 @@
-# Experience Based Questions
+# Java Interview Questions
 
-Questions that come up from real project work, grouped by category.
+Questions from real project work, grouped by category.
 
 ## Categories
 
