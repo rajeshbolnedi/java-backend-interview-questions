@@ -1,6 +1,6 @@
 # AWS & Cloud
 
-30 questions. Each answer is one or two technical points.
+67 questions. Each answer is one or two technical points.
 
 ### Services & Architecture
 
@@ -157,3 +157,206 @@
 
   - AWS first: ECS, Lambda, S3, Aurora, and IAM.
   - I have also run the same services on Kubernetes, so the application is not tied to one vendor except at the edges.
+
+### AWS fundamentals
+
+- **How do a Region, an Availability Zone, and an edge location differ?**
+
+  - A Region is a geographic area. An Availability Zone is an isolated location inside that Region, and I run the service in at least two AZs.
+  - An edge location serves CloudFront close to the user. It is not a place where I launch the Spring Boot service.
+
+- **What is the shared responsibility model for a Java service on AWS?**
+
+  - AWS secures the cloud: data centers, hardware, and the managed service underneath. I secure what I configure: IAM, the security group, the data, and the application.
+  - On ECS Fargate I do not patch the host. I still own the image, the task role, and who can read the database.
+
+- **How do S3, EBS, and EFS differ?**
+
+  - S3 stores objects and the app reads them by API. EBS is a block volume attached to one instance in one AZ.
+  - EFS is a shared file system several instances can mount. A Spring service stores uploads in S3, not on the container disk.
+
+### IAM
+
+- **What is the difference between an IAM user, an IAM role, and IAM Identity Center?**
+
+  - A user is a long-lived identity with a password or access key. A role is assumed and returns temporary credentials.
+  - People sign in through IAM Identity Center. The Java service uses a task role. I do not create an IAM user for the application.
+
+- **How does AWS decide whether a request is allowed?**
+
+  - Access starts denied. A matching allow can grant it, and an explicit deny wins over any allow.
+  - I also check the resource policy, the permissions boundary, and the account SCP when a call that should work returns `AccessDenied`.
+
+- **How do an identity policy, a resource policy, and an SCP differ?**
+
+  - An identity policy is attached to the role and says what that role may do. A resource policy is attached to the bucket or the key and says who may use it.
+  - An SCP is an account guardrail. It can block an action. It does not grant access by itself.
+
+- **How does a Spring Boot service on ECS read one S3 prefix securely?**
+
+  - The task role allows only the needed S3 actions on that bucket and prefix. The SDK uses the default credential chain and picks up the temporary role credentials.
+  - If the bucket uses SSE-KMS, the key policy must also allow that role. An access key in `application.yml` is the wrong design.
+
+- **How do you troubleshoot `AccessDenied` from a Java service?**
+
+  - Confirm which role the task is using, then the action, the resource ARN, and any condition such as encryption or source VPC.
+  - Check the identity policy, the bucket or key policy, and CloudTrail for the denied call. I do not widen the role to `*` just to make the error go away.
+
+- **What is the difference between an ECS task role and a task execution role?**
+
+  - The task role is what the Spring Boot code uses to call S3, SQS, or Secrets Manager.
+  - The execution role is what ECS uses to pull the image from ECR and write logs. The application should not need those permissions.
+
+### VPC and networking
+
+- **What is a VPC, and what is a subnet?**
+
+  - A VPC is the private network for the account in one Region. A subnet is a slice of that address range in one Availability Zone.
+  - The load balancer, the ECS tasks, and Aurora each sit in subnets. I size the CIDR so later services still have addresses.
+
+- **What makes a subnet public or private?**
+
+  - A public subnet has a route to an internet gateway. A private subnet does not.
+  - The Spring Boot tasks and the database stay in private subnets. Only the load balancer is public.
+
+- **What do an internet gateway and a NAT gateway do?**
+
+  - The internet gateway lets a public resource send and receive internet traffic.
+  - A NAT gateway lets a private task open an outbound connection, such as calling a vendor API, without giving that task a public address. Inbound traffic still cannot start a connection to the task.
+
+- **How is a security group different from a network ACL?**
+
+  - A security group is stateful and attaches to the task or the database. Return traffic is allowed automatically. I use it as the main control.
+  - A network ACL is stateless and attaches to the subnet. It can explicitly deny. I leave it simple and put the real rules in security groups.
+
+- **What is the difference between a gateway endpoint and an interface endpoint?**
+
+  - A gateway endpoint sends S3 or DynamoDB traffic over the AWS network by adding a route. It has no hourly endpoint charge.
+  - An interface endpoint is a private network interface for services such as ECR, Secrets Manager, or SQS. A private task uses these so image pulls and secret reads do not depend on the NAT gateway.
+
+- **How do you place a Java service in a three-tier VPC?**
+
+  - Public subnets hold the load balancer. Private subnets hold the ECS tasks. Isolated private subnets hold Aurora, with no route to the internet.
+  - The load balancer security group accepts HTTPS. The task security group accepts traffic only from the load balancer. The database security group accepts traffic only from the tasks.
+
+### Load balancing
+
+- **When do you use an ALB, and when do you use an NLB?**
+
+  - An ALB routes HTTP and HTTPS by host or path, which fits a Spring Boot API.
+  - An NLB handles TCP or UDP and very high connection rates. I use it when the protocol is not HTTP or the client needs a static address.
+
+- **What are a listener, a listener rule, and a target group?**
+
+  - The listener is the port the load balancer accepts, such as 443. A rule matches the host or path and forwards to a target group.
+  - The target group holds the ECS tasks and the health check. A task that fails the health check stops receiving requests.
+
+- **What makes a load balancer health check useful for a Spring Boot service?**
+
+  - It calls a path that proves the app can serve traffic, not only that the port is open. Actuator health is the usual choice, and it should fail when a required dependency is down.
+  - The interval and the unhealthy threshold must be long enough for startup, or ECS replaces tasks that are still booting.
+
+### RDS and Aurora
+
+- **What is the difference between RDS and Aurora?**
+
+  - RDS is managed MySQL, PostgreSQL, and other engines on an instance I size. Aurora is AWS's engine, compatible with MySQL or PostgreSQL, with storage that grows and replicates across AZs.
+  - I use Aurora PostgreSQL for the transactional Java service when I want faster failover and read replicas. Plain RDS is enough for a smaller database.
+
+- **What is the difference between Multi-AZ and a read replica?**
+
+  - Multi-AZ keeps a standby in another AZ and fails over when the primary fails. The standby is for availability, not for serving the app's reads.
+  - A read replica is a copy the app can query. It is usually asynchronous, so a read right after a write can be stale. I send reports to the replica and payments to the writer.
+
+- **How do RDS snapshots and point-in-time recovery differ?**
+
+  - A snapshot restores the database to the moment the snapshot was taken. Automated backups also keep transaction logs.
+  - Point-in-time recovery restores to a chosen second inside the retention window. I use it when a bad migration or a bad delete must be undone.
+
+- **When do you put RDS Proxy in front of Aurora?**
+
+  - RDS Proxy pools connections and holds them open across a failover, so a burst of Spring instances does not exhaust the database connections.
+  - I still size the application pool. The proxy helps Lambda and a large ECS service. It does not fix a slow query.
+
+- **How do you secure Aurora for a Java service?**
+
+  - The cluster stays in private subnets. The security group accepts traffic only from the task security group. Connections use TLS.
+  - The password lives in Secrets Manager, encryption at rest is on, and deletion protection stays enabled in production.
+
+### DynamoDB and ElastiCache
+
+- **How do a DynamoDB partition key, sort key, Query, and Scan differ?**
+
+  - The partition key decides where the item lives. The sort key orders items that share that partition key.
+  - `Query` reads one partition key and is the normal access path. `Scan` reads the table and is the expensive fallback. A new access pattern usually needs an index, not a scan.
+
+- **When do you use ElastiCache, and how is Redis different from Memcached?**
+
+  - ElastiCache is the managed cache in front of Aurora or DynamoDB. Redis, or Valkey, supports richer types, replication, and persistence options. Memcached is a simpler distributed cache.
+  - I use Redis when the Java service needs a shared cache, a lock, or a rate-limit counter. A cache is not the system of record.
+
+- **How does cache-aside work, and how do you handle stale data?**
+
+  - The service reads ElastiCache first. On a miss it reads the database, writes the cache with a TTL, and returns the value.
+  - A write updates the database and deletes the cache key. I set a TTL even then, so a missed invalidation cannot live forever.
+
+### Messaging and serverless
+
+- **What is the difference between SQS, SNS, and EventBridge?**
+
+  - SQS is a queue. One consumer processes each message, and the message stays until it is deleted. I use it to buffer work for a Java consumer.
+  - SNS fans one message out to several subscribers. EventBridge routes events by rules to targets such as Lambda, SQS, or another account. A business event that many services need can go to EventBridge or SNS, with SQS in front of each consumer.
+
+- **What are a Lambda cold start, concurrency, and throttling?**
+
+  - A cold start is the delay while Lambda creates a new execution environment. Reusing a warm environment avoids that init cost.
+  - Concurrency is how many invocations run at once. When the account or the function has no concurrency left, Lambda throttles the extra calls. A Spring service that must stay warm does not belong on Lambda.
+
+### Monitoring and resilience
+
+- **What is the difference between CloudWatch, CloudTrail, and AWS Config?**
+
+  - CloudWatch holds metrics, logs, and alarms for the running service. CloudTrail records who called which AWS API.
+  - AWS Config records how a resource's configuration changed. I use CloudWatch to see the outage, CloudTrail to see who changed IAM, and Config to see that a security group was opened.
+
+- **How do you set a useful CloudWatch alarm for a Java service?**
+
+  - I alarm on a symptom the user feels: 5xx rate, latency, or queue age, not only on CPU.
+  - The alarm names the owner and the first check. An alarm that pages on every brief spike gets ignored.
+
+- **How do you trace one request across AWS services?**
+
+  - The service writes a trace id on the log line and passes it on the outbound call. X-Ray or OpenTelemetry records the spans for the load balancer, the app, and the database call.
+  - I search the logs by that id. Separate timestamps in three log groups are not a trace.
+
+- **What is the difference between high availability and disaster recovery?**
+
+  - High availability keeps the service running through an expected failure, such as one AZ going down. The tasks and Aurora run in more than one AZ.
+  - Disaster recovery restores the service after a larger loss, such as a Region. That needs backups, a recovery time target, and a tested restore.
+
+- **How do you keep one slow dependency from taking down the Java service?**
+
+  - Every outbound call has a timeout. A safe retry uses a limit and jitter. A dependency that keeps failing trips a circuit breaker or returns a fallback.
+  - The thread pool for that dependency is bounded, so a hung vendor call cannot use every request thread.
+
+### Production checks
+
+- **Users get 502 or 503 through the ALB. What do you check first?**
+
+  - I compare load balancer 5xx with target 5xx. A load balancer 5xx usually means no healthy target or a connection failure. A target 5xx means the Spring app returned the error.
+  - Then I check target health, the deployment, and the app logs for that time. I do not restart everything before I know which side failed.
+
+- **A private ECS task cannot read S3. How do you tell a network problem from a permissions problem?**
+
+  - A timeout or a DNS failure points at the route, the VPC endpoint, or the security group. `AccessDenied` points at the task role, the bucket policy, or the KMS key.
+  - I test from the same task role and the same subnet. A successful call from my laptop does not prove the task can reach S3.
+
+- **RDS connections suddenly time out. Is the instance size the problem?**
+
+  - Not always. I check whether the endpoint still resolves, whether a failover just happened, and whether the path from the task to the database is open.
+  - Then I check the pool size and the database connection limit. A connection leak in the Java service looks like a database outage.
+
+- **An SQS backlog keeps growing. How do you find the bottleneck?**
+
+  - I compare the arrival rate with the completion rate, and I look at the age of the oldest message. If consumers are busy and healthy, I scale the consumers within the downstream limit.
+  - If failures and retries are rising, I fix the dependency or move the poison message to the dead-letter queue. Adding consumers does not help a message that always fails.

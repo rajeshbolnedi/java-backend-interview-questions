@@ -8,7 +8,7 @@ Questions from real project work, grouped by category. Additional questions from
 - [Spring Boot & Spring Framework](02-spring-boot-and-spring-framework.md) — 140 questions
 - [Microservices](03-microservices.md) — 73 questions
 - [Kafka & Messaging](04-kafka-and-messaging.md) — 134 questions
-- [AWS & Cloud](05-aws-and-cloud.md) — 30 questions
+- [AWS & Cloud](05-aws-and-cloud.md) — 67 questions
 - [React / Frontend](06-react-frontend.md) — 71 questions
 - [Terraform, DevOps, CI/CD, Docker & Kubernetes](07-terraform-devops-ci-cd-docker-and-kubernetes.md) — 35 questions
 - [SQL & Databases](08-sql-databases-and-jpa-hibernate.md) — 77 questions
@@ -21,7 +21,7 @@ Questions from real project work, grouped by category. Additional questions from
 - [Redis](15-redis.md) — 27 questions
 - [MongoDB](16-mongodb.md) — 27 questions
 
-**1108 questions** across 16 categories.
+**1145 questions** across 16 categories.
 
 ## Repository templates
 
