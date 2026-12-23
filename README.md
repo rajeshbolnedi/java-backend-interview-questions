@@ -11,11 +11,12 @@ Questions from real project work, grouped by category. Additional questions from
 - [AWS & Cloud](05-aws-and-cloud.md) — 30 questions
 - [React / Frontend](06-react-frontend.md) — 27 questions
 - [Terraform, DevOps, CI/CD, Docker & Kubernetes](07-terraform-devops-ci-cd-docker-and-kubernetes.md) — 35 questions
-- [SQL, Databases & JPA/Hibernate](08-sql-databases-and-jpa-hibernate.md) — 61 questions
+- [SQL & Databases](08-sql-databases-and-jpa-hibernate.md) — 46 questions
 - [Design Patterns & System Design](09-design-patterns-and-system-design.md) — 38 questions
 - [Coding Exercises (Asked Live)](10-coding-exercises-asked-live.md) — 24 questions
 - [Scenario-Based / Behavioral / HR](11-scenario-based-behavioral-hr.md) — 64 questions
 - [LangChain4j & Spring AI](12-langchain4j-and-spring-ai.md) — 10 questions
 - [Angular](13-angular.md) — 16 questions
+- [Spring Data JPA & Hibernate](14-spring-data-jpa-and-hibernate.md) — 52 questions
 
-**825 questions** across 13 categories.
+**862 questions** across 14 categories.

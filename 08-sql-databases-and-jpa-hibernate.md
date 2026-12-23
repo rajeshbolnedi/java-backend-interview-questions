@@ -1,6 +1,6 @@
-# SQL, Databases & JPA/Hibernate
+# SQL & Databases
 
-61 questions. Each answer is one or two technical points.
+46 questions. Each answer is one or two technical points.
 
 ### SQL Queries
 
@@ -193,52 +193,12 @@
   - Store the bucket and the object key. Build the URL when you need it, usually as a short-lived pre-signed URL.
   - A stored public URL breaks when the bucket, the region, or the CDN host changes, and it can leak a private object.
 
-### JPA / Hibernate
-
-- **What is Spring Data JPA? How does Spring Boot integrate with databases?**
-
-  - Spring Data JPA builds a repository implementation from an interface. Hibernate is the JPA provider underneath.
-  - Boot auto-configures the DataSource, the entity manager, and transaction management from `spring.datasource.*`.
+### Spring Boot Data Access
 
 - **How do you configure a DataSource in Spring Boot?**
 
   - `spring.datasource.url`, `username`, and `password`, plus the driver. Hikari is the pool, and `maximum-pool-size` is the setting I actually choose.
   - The password comes from the environment or a secret, not from a committed file. A second database is a second DataSource bean.
-
-- **Explain how to use Spring Data repositories.**
-
-  - An interface extends `JpaRepository<Claim, Long>`. A method name such as `findByStatus` becomes a query.
-  - A query that the name cannot express is `@Query`. A very specific SQL statement is a native query. The service calls the repository inside a transaction.
-
-- **What is the difference between `@Entity`, `@Table`, and `@Id`?**
-
-  - `@Entity` marks the class as a persistent type. `@Table` sets the table name when it is not the default.
-  - `@Id` marks the primary key. `@GeneratedValue` says how that key is produced.
-
-- **How do you define JPA entities with PK/FK relationships (Employee ↔ Address one-to-many)?**
-
-  - `Employee` has `@OneToMany(mappedBy = "employee")`. `Address` has `@ManyToOne` and `@JoinColumn(name = "employee_id")`.
-  - The foreign key lives on the address table. The many side owns the relationship. I keep the collection lazy.
-
-- **Have you worked with cascading options in JPA? What are the benefits of cascade types?**
-
-  - `CascadeType.PERSIST`, `MERGE`, `REMOVE`, and `ALL` copy that operation from the parent to the children.
-  - The benefit is one `save` of the parent persists new children. The risk is a remove that deletes more than you meant. I cascade persist on a true aggregate and I am careful with remove.
-
-- **How do you delete a parent (customer) and all its children (billings) by passing only the parent ID (cascade delete)?**
-
-  - `cascade = REMOVE` and `orphanRemoval = true` on the collection, then delete the customer. Hibernate deletes the children it manages.
-  - For a large collection I use a bulk delete or `ON DELETE CASCADE` on the foreign key. Loading every billing into memory just to delete the customer is the failure mode.
-
-- **What is the advantage of cascade delete at the entity level?**
-
-  - The persistence context stays consistent: the parent and the children leave together, and orphan removal deletes a child you dropped from the collection.
-  - The database foreign key is still the backstop. Cascade in JPA does not replace it, and it can issue one delete per child.
-
-- **What is the difference between native queries and JPA/JPQL queries — when would you use a native query?**
-
-  - JPQL speaks entities and is portable. A native query is SQL for that database.
-  - I use native SQL for a window function, a hint, or a statement the provider generates badly. The result is mapped with a `@SqlResultSetMapping` or a projection. I still bind parameters.
 
 - **How do you handle database migrations in Spring Boot (Flyway / Liquibase)?**
 
@@ -250,40 +210,7 @@
   - Declarative transactions with `@Transactional`, repositories that give you CRUD, and Hikari for the pool.
   - Boot wires those from the starter. A write method is `@Transactional`. A read method is `@Transactional(readOnly = true)`.
 
-- **How do you solve the N+1 query problem in Spring Data JPA?**
-
-  - A loop that touches a lazy association runs one query per row. That is the N+1.
-  - Fix it with a join fetch, an `@EntityGraph`, or `@BatchSize`. I look at the SQL log to confirm it became one query. Paging and a join fetch together need care because the page is applied in memory.
-
-- **Does Spring Boot prevent N+1 queries on its own?**
-
-  - No. Boot wires JPA. A lazy association touched in a loop still runs one query per parent.
-  - The fix is in the query: `JOIN FETCH` or `@EntityGraph`. I confirm it in the SQL log.
-
-- **What is the difference between lazy and eager loading in JPA?**
-
-  - Lazy loads the association on first use, and it needs an open session. Outside the session that access throws `LazyInitializationException`.
-  - Eager loads it with the parent, every time. `@OneToMany` defaults to lazy. `@ManyToOne` defaults to eager, and I switch that to lazy.
-
-- **What are the first-level and second-level caches in Hibernate?**
-
-  - The first-level cache is the persistence context. An entity loaded twice in one session is the same instance. It dies with the session.
-  - The second-level cache is shared across sessions and is off until you add a provider. I turn it on only for data that is read constantly and changes rarely.
-
-- **What is the difference between `save()`, `persist()`, and `merge()`?**
-
-  - `persist` inserts a new entity and makes it managed. It is a JPA call.
-  - `merge` copies a detached entity into a managed one and returns that managed copy. Spring Data `save` calls `persist` for a new entity and `merge` for a detached one.
-
-- **How does optimistic locking with `@Version` work, and what exception do you get on a conflict?**
-
-  - `@Version` adds a column. An update is `WHERE id = ? AND version = ?`, and it sets the version one higher.
-  - Zero rows updated means someone else committed. Hibernate throws `OptimisticLockException`, which Spring wraps as `ObjectOptimisticLockingFailureException`. The caller reloads and retries or tells the user.
-
-- **What is the difference between `CrudRepository`, `JpaRepository`, and `PagingAndSortingRepository`?**
-
-  - `CrudRepository` is create, read, update, and delete. `PagingAndSortingRepository` adds page and sort.
-  - `JpaRepository` extends both and adds JPA operations such as `flush` and `getReferenceById`. A Spring Data repository I declare extends `JpaRepository`.
+JPA and Hibernate questions are in [Spring Data JPA & Hibernate](14-spring-data-jpa-and-hibernate.md).
 
 ### PL/SQL (Oracle)
 
