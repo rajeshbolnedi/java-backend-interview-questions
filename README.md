@@ -20,3 +20,7 @@ Questions from real project work, grouped by category. Additional questions from
 - [Spring Data JPA & Hibernate](14-spring-data-jpa-and-hibernate.md) — 53 questions
 
 **877 questions** across 14 categories.
+
+## Repository templates
+
+- [Repository templates](repository-templates.md) — Java on AWS, React on AWS, and Angular on AWS
