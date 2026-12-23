@@ -1,6 +1,6 @@
 # Microservices
 
-63 questions. Each answer is one or two technical points.
+73 questions. Each answer is one or two technical points.
 
 ### Fundamentals
 
@@ -330,3 +330,53 @@
 
   - TLS is Transport Layer Security. Mutual TLS means the caller also presents a certificate, so both sides prove who they are.
   - The receiver trusts the certificate only if it chains to a known CA, is unexpired, and names a service that is allowed to call. A failed check ends the connection before the controller runs.
+
+- **What is a JWT?**
+
+  - A JWT is a signed token with three parts: header, payload, and signature. The payload holds claims such as the user id, the scopes, the issuer, and the expiry.
+  - The signature lets any service check that the token was not changed. A JWT is signed, not encrypted, so I do not put a password or an account number in it.
+
+- **Explain how JWT works end to end, from the UI to the backend.**
+
+  - The UI sends the user to the identity provider. After login, the UI receives an access token and calls the API with `Authorization: Bearer`.
+  - The gateway or the service checks the signature, the issuer, the audience, and the expiry, then reads the scopes. A missing or bad token returns 401. A valid token without the right scope returns 403. The service does not look up a server session.
+
+- **Do you have experience with SSO? How did you implement it? Who is the service provider, who is the identity provider, and which protocols did you use?**
+
+  - Yes. Users sign in once at the identity provider, and each app trusts that login instead of keeping its own password. The identity provider is the system that authenticates the user, such as Azure AD or Okta. The service provider is our app, which consumes the login result.
+  - Browser SSO used OIDC, which is OAuth2 with an identity token, and the SPA used authorization code with PKCE. An older enterprise provider used SAML, and our login service turned that assertion into the JWT the APIs accept.
+
+- **What is the difference between an identity provider and a service provider?**
+
+  - The identity provider authenticates the user and issues the token or the SAML assertion. It owns the password, MFA, and the user directory.
+  - The service provider is the application the user wants to open. It redirects to the identity provider and trusts the result. It does not collect the password itself.
+
+- **What is the difference between OAuth 2.0 and OpenID Connect?**
+
+  - OAuth 2.0 is authorization: an access token that says what the caller may do. It does not by itself prove who the user is.
+  - OpenID Connect sits on OAuth 2.0 and adds the identity token and the user claims. SSO for a UI uses OIDC. A service calling another service uses an OAuth2 access token.
+
+- **Where should the UI keep the access token and the refresh token?**
+
+  - The access token stays in memory. The refresh token goes in an `HttpOnly`, `Secure` cookie so JavaScript cannot read it.
+  - I do not put either token in `localStorage`. A script injected into the page can read that storage and reuse the token.
+
+- **What happens when the access token expires?**
+
+  - The API returns 401. The UI calls the refresh endpoint once, gets a new access token, and retries the original request.
+  - If the refresh token is also expired or revoked, the UI sends the user back to login. I do not retry the API call in a loop.
+
+- **How does one microservice pass the caller's identity to the next service?**
+
+  - The caller forwards the user's access token, or exchanges it for a token meant for the downstream service. The next service validates that token and authorizes from its claims.
+  - I do not trust a user id in a header that any caller can set. The identity comes from the signed token.
+
+- **How do you secure messages between microservices?**
+
+  - Service-to-service calls use TLS, and inside the cluster I prefer mTLS so each side proves its identity. The caller also sends a bearer token from the client-credentials flow, and the receiver checks the scope.
+  - Kafka traffic uses TLS to the broker, and the consumer authorizes the producer with an ACL. A message that carries personal data is encrypted or tokenized before it is published.
+
+- **How do you revoke a JWT if it is stolen?**
+
+  - A signed JWT stays valid until it expires, so access tokens are short-lived. Logout and a stolen-token response revoke the refresh token at the identity provider.
+  - For an immediate block I keep a deny list of token ids, or I change the user's token version and reject tokens issued before that change. A long-lived access token with no revoke path is the risk.

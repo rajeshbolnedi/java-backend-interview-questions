@@ -6,7 +6,7 @@ Questions from real project work, grouped by category. Additional questions from
 
 - [Core Java](01-core-java.md) — 242 questions
 - [Spring Boot & Spring Framework](02-spring-boot-and-spring-framework.md) — 140 questions
-- [Microservices](03-microservices.md) — 63 questions
+- [Microservices](03-microservices.md) — 73 questions
 - [Kafka & Messaging](04-kafka-and-messaging.md) — 134 questions
 - [AWS & Cloud](05-aws-and-cloud.md) — 30 questions
 - [React / Frontend](06-react-frontend.md) — 71 questions
@@ -21,7 +21,7 @@ Questions from real project work, grouped by category. Additional questions from
 - [Redis](15-redis.md) — 27 questions
 - [MongoDB](16-mongodb.md) — 27 questions
 
-**1098 questions** across 16 categories.
+**1108 questions** across 16 categories.
 
 ## Repository templates
 
