@@ -2,6 +2,34 @@
 
 10 questions. Each answer is one or two technical points.
 
+## System flow
+
+```mermaid
+flowchart LR
+  subgraph request [Request]
+    app[Application] --> template[Prompt template]
+    template --> system[System prompt]
+    system --> memory[Chat memory]
+    app --> retriever[Retriever]
+    retriever --> embed[Embedding model]
+    embed --> vectors[(Vector store)]
+    vectors --> chunks[Top chunks]
+    chunks --> rerank[Reranker]
+    memory --> window[Context window]
+    rerank --> window
+    window --> model[Model]
+    model --> schema[Tool schema]
+    schema --> tool[Tool]
+    tool --> validate[Argument check]
+    validate --> model
+  end
+  subgraph response [Response]
+    model2[Model] --> parser[Output parser]
+    parser --> memory2[Chat memory]
+    memory2 --> app2[Application]
+  end
+```
+
 - **What is LangChain4j, and how does it compare with Spring AI?**
 
   - Both are Java libraries that call many model providers through one API, and both give you memory, tools, RAG, and vector stores.

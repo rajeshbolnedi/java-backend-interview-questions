@@ -2,6 +2,40 @@
 
 67 questions. Each answer is one or two technical points.
 
+## System flow
+
+```mermaid
+flowchart LR
+  subgraph request [Request]
+    user[User] --> dns[DNS]
+    dns --> waf[WAF]
+    waf --> lb[Load balancer]
+    lb --> listener[Listener]
+    listener --> rule[Listener rule]
+    rule --> target[Target group]
+    target --> health[Health check]
+    health --> subnet[Private subnet]
+    subnet --> sg[Security group]
+    sg --> compute[Private compute]
+    compute --> role[IAM role]
+    role --> secrets[Secrets store]
+    role --> db[(Managed database)]
+    role --> cache[Cache]
+    role --> storage[Object storage]
+    role --> queue[Queue]
+    compute --> logs[Logs and metrics]
+  end
+  subgraph response [Response]
+    db2[(Managed database)] --> compute2[Private compute]
+    cache2[Cache] --> compute2
+    storage2[Object storage] --> compute2
+    queue2[Queue] --> compute2
+    compute2 --> target2[Target group]
+    target2 --> lb2[Load balancer]
+    lb2 --> user2[User]
+  end
+```
+
 ### AWS fundamentals
 
 - **How do a Region, an Availability Zone, and an edge location differ?**

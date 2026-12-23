@@ -2,6 +2,31 @@
 
 62 questions. Each answer is one or two technical points.
 
+## System flow
+
+```mermaid
+flowchart LR
+  subgraph request [Request]
+    browser[Browser] --> bootstrap[Bootstrap]
+    bootstrap --> router[Router]
+    router --> guard[Route guard]
+    guard --> resolver[Resolver]
+    resolver --> component[Component]
+    component --> service[Service]
+    service --> interceptor[HTTP interceptor]
+    interceptor --> api[Backend API]
+  end
+  subgraph response [Response]
+    api2[Backend API] --> interceptor2[HTTP interceptor]
+    interceptor2 --> service2[Service]
+    service2 --> component2[Component]
+    component2 --> binding[Template binding]
+    binding --> detect[Change detection]
+    detect --> dom[DOM update]
+    dom --> browser2[Browser]
+  end
+```
+
 ### Components and directives
 
 - **What is an Angular directive, and what are the three kinds?**

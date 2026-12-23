@@ -2,6 +2,39 @@
 
 35 questions. Each answer is one or two technical points.
 
+## System flow
+
+```mermaid
+flowchart LR
+  subgraph deliver [Deliver]
+    dev[Developer] --> git[Git repository]
+    git --> pr[Pull request]
+    pr --> ci[CI pipeline]
+    ci --> checkout[Checkout]
+    checkout --> build[Build]
+    build --> tests[Tests]
+    tests --> scan[Security scan]
+    scan --> package[Package]
+    package --> image[Container image]
+    image --> registry[Image registry]
+    iac[Infrastructure as code] --> plan[Plan]
+    plan --> apply[Apply]
+    apply --> network[Network and IAM]
+    network --> cluster[Orchestrator]
+    registry --> pull[Image pull]
+    pull --> cluster
+    cluster --> rollout[Rollout]
+    rollout --> workload[Running workload]
+    workload --> probe[Health probe]
+    probe --> service[Cluster service]
+  end
+  subgraph feedback [Feedback]
+    service2[Cluster service] --> logs[Logs and metrics]
+    logs --> ci2[CI pipeline]
+    ci2 --> dev2[Developer]
+  end
+```
+
 ### Terraform
 
 - **What was your experience and involvement with Terraform in your recent project?**

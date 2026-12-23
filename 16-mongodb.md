@@ -2,6 +2,37 @@
 
 27 questions. Each answer is one or two technical points.
 
+## System flow
+
+```mermaid
+flowchart LR
+  subgraph request [Request]
+    app[Application] --> driver[Driver]
+    driver --> pool[Connection pool]
+    pool --> db[(Database)]
+    db --> collection[Collection]
+    collection --> parser[Query parser]
+    parser --> planner[Query planner]
+    planner --> index[Index]
+    index --> document[Document]
+    document --> project[Projection]
+  end
+  subgraph response [Response]
+    project2[Projection] --> cursor[Cursor]
+    cursor --> driver2[Driver]
+    driver2 --> decode[Decode document]
+    decode --> app2[Application]
+  end
+  subgraph write [Write]
+    app3[Application] --> driver3[Driver]
+    driver3 --> collection3[Collection]
+    collection3 --> journal[Journal]
+    journal --> disk[(Disk)]
+    disk --> ack[Write ack]
+    ack --> app4[Application]
+  end
+```
+
 - **What is MongoDB, and how is it different from a relational database?**
 
   - MongoDB stores BSON documents in collections. A document can hold nested fields and arrays, and two documents in one collection can differ.

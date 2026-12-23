@@ -2,6 +2,35 @@
 
 54 questions. Each answer is one or two technical points.
 
+## System flow
+
+```mermaid
+flowchart LR
+  subgraph write [Write]
+    repo[Repository] --> query[Query method]
+    query --> em[Entity manager]
+    em --> context[Persistence context]
+    context --> cache1[First-level cache]
+    cache1 --> entity[Managed entity]
+    entity --> dirty[Dirty check]
+    dirty --> flush[Flush]
+    flush --> generator[SQL generator]
+    generator --> jdbc[JDBC]
+    jdbc --> pool[Connection pool]
+    pool --> db[(Database)]
+    tx[Transaction] --> commit[Commit]
+    commit --> flush
+  end
+  subgraph read [Read]
+    db2[(Database)] --> pool2[Connection pool]
+    pool2 --> jdbc2[JDBC]
+    jdbc2 --> result[Result set]
+    result --> hydrate[Hydration]
+    hydrate --> context2[Persistence context]
+    context2 --> repo2[Repository]
+  end
+```
+
 ### JPA, Hibernate, and Spring Data
 
 - **What is the difference between JPA, Hibernate, and Spring Data JPA?**

@@ -2,6 +2,36 @@
 
 71 questions. Each answer is one or two technical points.
 
+## System flow
+
+```mermaid
+flowchart LR
+  subgraph request [Request]
+    browser[Browser] --> bundle[JavaScript bundle]
+    bundle --> router[Router]
+    router --> guard[Route guard]
+    guard --> page[Page component]
+    page --> child[Child component]
+    child --> hooks[Hooks]
+    hooks --> local[Local state]
+    hooks --> context[Shared context]
+    hooks --> cache[Server-state cache]
+    cache --> http[HTTP client]
+    http --> interceptor[Request interceptor]
+    interceptor --> api[Backend API]
+  end
+  subgraph response [Response]
+    api2[Backend API] --> interceptor2[Response interceptor]
+    interceptor2 --> cache2[Server-state cache]
+    cache2 --> child2[Child component]
+    local2[Local state] --> child2
+    context2[Shared context] --> child2
+    child2 --> reconcile[Reconcile]
+    reconcile --> dom[DOM update]
+    dom --> browser2[Browser]
+  end
+```
+
 - **Walk through the end-to-end authentication flow using Spring Security with JWT, starting from the React frontend.**
 
   - The React app posts credentials to the login API, keeps the short-lived access token in memory, and keeps the refresh token in an HttpOnly cookie.

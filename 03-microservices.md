@@ -2,6 +2,36 @@
 
 73 questions. Each answer is one or two technical points.
 
+## System flow
+
+```mermaid
+flowchart LR
+  subgraph request [Request]
+    client[Client] --> dns[DNS]
+    dns --> edge[Edge proxy]
+    edge --> gateway[API gateway]
+    gateway --> limit[Rate limit]
+    limit --> auth[Authentication]
+    auth --> discovery[Service discovery]
+    discovery --> serviceA[Service]
+    serviceA --> breaker[Circuit breaker]
+    breaker --> dbA[(Own database)]
+    serviceA --> outbox[Outbox]
+    outbox --> broker[Message broker]
+    broker --> serviceB[Other service]
+    serviceB --> dbB[(Own database)]
+  end
+  subgraph response [Response]
+    dbB2[(Own database)] --> serviceB2[Other service]
+    serviceB2 --> broker2[Message broker]
+    broker2 --> serviceA2[Service]
+    dbA2[(Own database)] --> serviceA2
+    serviceA2 --> gateway2[API gateway]
+    gateway2 --> edge2[Edge proxy]
+    edge2 --> client2[Client]
+  end
+```
+
 ### Fundamentals
 
 - **What are microservices? Explain how you implement microservice architecture using Spring Boot.**

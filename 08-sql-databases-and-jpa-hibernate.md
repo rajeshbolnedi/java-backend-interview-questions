@@ -2,6 +2,39 @@
 
 77 questions. Each answer is one or two technical points.
 
+## System flow
+
+```mermaid
+flowchart LR
+  subgraph request [Request]
+    app[Application] --> pool[Connection pool]
+    pool --> conn[Connection]
+    conn --> session[Session]
+    session --> parser[SQL parser]
+    parser --> rewrite[Rewriter]
+    rewrite --> planner[Query planner]
+    planner --> optimizer[Optimizer]
+    optimizer --> executor[Executor]
+    executor --> buffer[Buffer cache]
+    buffer --> index[Index]
+    index --> heap[Table pages]
+    heap --> disk[(Disk)]
+  end
+  subgraph response [Response]
+    disk2[(Disk)] --> heap2[Table pages]
+    heap2 --> rows[Matching rows]
+    rows --> lock[Row lock]
+    lock --> wal[Write-ahead log]
+    wal --> executor2[Executor]
+    executor2 --> conn2[Connection]
+    conn2 --> app2[Application]
+    app2 --> commit[Commit or rollback]
+    commit --> disk2
+    disk2 --> ack[Ack]
+    ack --> app2
+  end
+```
+
 ### SQL Queries
 
 - **What is SQL, and how is it different from a NoSQL database?**

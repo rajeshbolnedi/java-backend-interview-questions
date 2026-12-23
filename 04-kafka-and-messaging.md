@@ -2,6 +2,36 @@
 
 134 questions. Each answer is one or two technical points.
 
+## System flow
+
+```mermaid
+flowchart LR
+  subgraph publish [Publish]
+    app[Producer app] --> serializer[Serializer]
+    serializer --> partitioner[Partitioner]
+    partitioner --> producer[Producer client]
+    producer --> broker[Broker]
+    broker --> topic[Topic]
+    topic --> partition[Partition]
+    partition --> leader[Leader replica]
+    leader --> isr[In-sync replicas]
+    isr --> ack[Replica ack]
+    ack --> producer
+    producer --> app
+  end
+  subgraph consume [Consume]
+    leader2[Leader replica] --> fetch[Fetch request]
+    fetch --> group[Consumer group]
+    group --> deserializer[Deserializer]
+    deserializer --> consumer[Consumer app]
+    consumer --> process[Business handler]
+    process --> offset[Offset commit]
+    offset --> broker2[Broker]
+    process --> retry[Retry topic]
+    retry --> dlq[Dead-letter topic]
+  end
+```
+
 ### Fundamentals
 
 - **What is Apache Kafka? Why is Kafka significant to use?**

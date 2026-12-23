@@ -2,6 +2,41 @@
 
 140 questions. Each answer is one or two technical points.
 
+## System flow
+
+```mermaid
+flowchart LR
+  subgraph request [Request]
+    client[Client] --> dns[DNS]
+    dns --> tls[TLS]
+    tls --> lb[Load balancer]
+    lb --> security[Security filter chain]
+    security --> cors[CORS filter]
+    cors --> dispatcher[Dispatcher servlet]
+    dispatcher --> mapping[Handler mapping]
+    mapping --> controller[Controller]
+    controller --> binding[Request binding]
+    binding --> validator[Validation]
+    validator --> service[Service]
+    service --> tx[Transaction manager]
+    tx --> repository[Repository]
+    repository --> jdbc[JDBC]
+    jdbc --> pool[Connection pool]
+    pool --> db[(Database)]
+  end
+  subgraph response [Response]
+    db2[(Database)] --> pool2[Connection pool]
+    pool2 --> jdbc2[JDBC]
+    jdbc2 --> repository2[Repository]
+    repository2 --> service2[Service]
+    service2 --> controller2[Controller]
+    controller2 --> advice[Response advice]
+    advice --> dispatcher2[Dispatcher servlet]
+    dispatcher2 --> security2[Security filter chain]
+    security2 --> client2[Client]
+  end
+```
+
 ### Basics & Core Concepts
 
 - **What is Spring Boot? How is it different from the Spring Framework?**
