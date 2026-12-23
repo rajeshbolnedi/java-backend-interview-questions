@@ -1,6 +1,6 @@
 # Core Java
 
-204 questions. Each answer is one or two technical points.
+217 questions. Each answer is one or two technical points.
 
 ### Java Versions & New Features
 
@@ -762,6 +762,71 @@
 
   - An uncaught exception ends that thread. Other threads keep running, and nothing is delivered to the caller unless you set a handler.
   - On a pool, `submit` stores the failure in the `Future`. Ignoring `get` hides it. `execute` sends it to the uncaught exception handler.
+
+- **How do you handle concurrency in this project?**
+
+  - Parallel downstream calls run on a bounded `ExecutorService`, and `CompletableFuture` combines the results. A shared in-memory cache is a `ConcurrentHashMap`.
+  - Cross-instance work goes through Kafka and the database. JPA `@Version` handles a conflicting update. A bulkhead keeps one slow dependency from taking every thread.
+
+- **What do `corePoolSize`, `maximumPoolSize`, and `keepAliveTime` do on a `ThreadPoolExecutor`?**
+
+  - `corePoolSize` is the number of threads the pool keeps ready. Extra threads up to `maximumPoolSize` are created only after the queue is full.
+  - `keepAliveTime` is how long an idle thread above the core size waits before it exits. A bounded queue is what makes the maximum size matter.
+
+- **How do you shut down an `ExecutorService` cleanly?**
+
+  - `shutdown()` stops new tasks and lets queued tasks finish. Then `awaitTermination` waits for a limit.
+  - If the limit passes, `shutdownNow()` interrupts the workers. Restore the interrupt flag if `awaitTermination` itself is interrupted.
+
+- **What is the difference between `thenApply` and `thenCompose`?**
+
+  - `thenApply` transforms the result and wraps that value in the next future.
+  - `thenCompose` is for a function that already returns a `CompletableFuture`. It flattens the nested future instead of producing `CompletableFuture<CompletableFuture<T>>`.
+
+- **What is the difference between `exceptionally`, `handle`, and `whenComplete`?**
+
+  - `exceptionally` runs only on failure and supplies a fallback value. `handle` runs on success or failure and can return a new value.
+  - `whenComplete` also sees both outcomes, but it does not replace the result. Use it for logging or cleanup.
+
+- **What is the difference between `allOf` and `anyOf`?**
+
+  - `allOf` finishes when every future finishes. It does not carry their values, so you read each future afterward.
+  - `anyOf` finishes when the first future finishes. The others keep running unless you cancel them.
+
+- **How do you complete a `CompletableFuture` manually?**
+
+  - `complete(value)` finishes it with a result. `completeExceptionally(error)` finishes it as a failure.
+  - Both return false if the future was already done. A pipeline waiting on that future then continues.
+
+- **What is the difference between `RecursiveAction` and `RecursiveTask`?**
+
+  - `RecursiveAction` splits work and returns nothing. Use it for an in-place sort or a parallel update.
+  - `RecursiveTask<T>` splits work and returns a value. Use it when the subtasks produce a result you merge.
+
+- **Why is `ConcurrentHashMap` iteration weakly consistent?**
+
+  - An iterator does not lock the whole map. It walks the table as it finds it, and it does not throw `ConcurrentModificationException`.
+  - It may or may not show a write that happens during the walk. It will not show a torn entry, and it does not freeze the map for readers.
+
+- **When do you use `computeIfAbsent`, `putIfAbsent`, or `merge` on a `ConcurrentHashMap`?**
+
+  - `putIfAbsent` stores a value only when the key is missing. `computeIfAbsent` runs the mapping function only for a missing key, which is the cache-aside pattern.
+  - `merge` atomically combines the old value and a new value. A plain `get` followed by `put` can lose an update between the two calls.
+
+- **How does `ReentrantLock` work internally?**
+
+  - It uses `AbstractQueuedSynchronizer`. The state is 0 when free, and it counts reentrant holds by the owner thread.
+  - `lock` tries a compare-and-swap on that state. If it fails, the thread parks in a wait queue until the owner unlocks.
+
+- **What does `lockInterruptibly` do?**
+
+  - It waits for the lock, but the wait ends if another thread interrupts this one. `lock()` ignores interruption until it acquires the lock.
+  - Use it when a blocked task must be cancellable. If it throws `InterruptedException`, the lock was not acquired, so do not unlock.
+
+- **Where do you use a correlation id, and why keep it in a `ThreadLocal`?**
+
+  - A correlation id ties the log lines of one request together, including calls that hop to another service.
+  - `ThreadLocal` lets any method on that request thread read the id without passing it through every signature. Call `remove()` before the pooled thread handles the next request.
 
 ### Generics
 

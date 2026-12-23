@@ -1,6 +1,6 @@
 # Kafka & Messaging
 
-133 questions. Each answer is one or two technical points.
+134 questions. Each answer is one or two technical points.
 
 ### Fundamentals
 
@@ -138,6 +138,11 @@
 
   - The consumer is slower than the producer, so lag grows. That is the pressure.
   - I scale consumers up to the partition count, or I slow the producer. A consumer that cannot keep up also risks a rebalance if `max.poll.interval.ms` is exceeded.
+
+- **How does Kafka coordinate work across instances without a shared JVM lock?**
+
+  - Each instance is a consumer in the same group. Kafka assigns each partition to one consumer, so two instances do not process the same partition at once.
+  - The producer returns after the broker accepts the record. Instances do not share a `synchronized` block. Ordering and the handoff live in the partition and the consumer group.
 
 - **What is ksqlDB, and what is the Kafka REST Proxy?**
 

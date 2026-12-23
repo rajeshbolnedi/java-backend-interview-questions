@@ -1,6 +1,6 @@
 # Spring Data JPA & Hibernate
 
-52 questions. Each answer is one or two technical points.
+53 questions. Each answer is one or two technical points.
 
 ### JPA, Hibernate, and Spring Data
 
@@ -90,6 +90,11 @@
 
   - `IDENTITY` asks the database for the key on insert. Hibernate often cannot batch those inserts, because it needs the id back immediately.
   - `SEQUENCE` takes ids from a sequence, so inserts can be batched. I prefer a sequence on PostgreSQL and Oracle.
+
+- **When would you use `GenerationType.UUID` for a primary key?**
+
+  - When the id must be unique across services and the database should not hand out a sequence. Hibernate generates the UUID before insert.
+  - A random UUID is a poor clustered index key because inserts land all over the index. For a large table I prefer a time-ordered UUID, or a sequence if one database owns the ids.
 
 - **What is the difference between `@IdClass` and `@EmbeddedId`?**
 
