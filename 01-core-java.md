@@ -1,6 +1,6 @@
 # Core Java
 
-180 questions. Each answer is one or two technical points.
+204 questions. Each answer is one or two technical points.
 
 ### Java Versions & New Features
 
@@ -456,6 +456,66 @@
   - `reduce` folds the elements into one value with a binary operator, such as `(a, b) -> a + b`.
   - The form with an identity starts from that value. A parallel reduce needs an associative operator so the split folds stay correct.
 
+- **Why can a Stream be consumed only once?**
+
+  - A stream is a one-time pipeline, not a collection. After a terminal operation the pipeline is spent.
+  - A second terminal call throws `IllegalStateException`. To run the work again, create a new stream from the source.
+
+- **What happens internally when you chain `filter().map().collect()`?**
+
+  - The stream does not filter the whole list and then map the whole list. Each element walks the pipeline before the next element starts.
+  - That is why a short-circuit can stop early, and why a failed `filter` never reaches `map` for that element.
+
+- **Why should Stream operations avoid modifying shared state?**
+
+  - Lambdas are meant to be free of side effects. A shared `ArrayList` written from `forEach` can lose updates, especially on a parallel stream.
+  - Collect the result with `map` and `collect`. Do not push into an external collection.
+
+- **Why can `peek()` appear to do nothing?**
+
+  - `peek` is an intermediate operation. It runs only when a terminal operation pulls elements through.
+  - A short-circuit such as `findFirst` may run `peek` for only the first element. No terminal operation means `peek` never runs.
+
+- **What happens when `Collectors.toMap()` sees a duplicate key?**
+
+  - The two-argument form throws `IllegalStateException` because it does not know which value to keep.
+  - Pass a merge function, such as `(first, second) -> first`, when duplicates are expected.
+
+- **Why can `groupingBy()` use a lot of memory on a large dataset?**
+
+  - `groupingBy` builds the whole map before `collect` returns. Every element is held in some group.
+  - For millions of rows, group in the database with `GROUP BY` instead of loading the table into the JVM.
+
+- **When is a `for` loop a better choice than a Stream?**
+
+  - When you need an index, a `break` on a complex condition, or a mutation of the collection you are walking.
+  - A tight numeric loop can also beat a stream if profiling shows the pipeline overhead. Readability still wins over a clever chain.
+
+- **How do short-circuit operations such as `anyMatch`, `findFirst`, and `limit` work?**
+
+  - They stop as soon as they have an answer. `anyMatch` stops at the first true test. `limit(3)` pulls only three elements.
+  - That is what makes an infinite stream usable. Without a short-circuit, the pipeline never finishes.
+
+- **What happens if you call `collect()` on an infinite Stream?**
+
+  - `collect` waits for every element. An infinite source never ends, so the call hangs or runs out of memory.
+  - Bound the stream first, with `limit` or a finite source, then collect.
+
+- **What is the difference between `Stream.of(list)` and `list.stream()`?**
+
+  - `Stream.of(list)` treats the list as one element, so the stream type is `Stream<List<T>>`.
+  - `list.stream()` treats each item in the list as an element, so the type is `Stream<T>`.
+
+- **How do you process millions of records with Streams without loading everything into memory?**
+
+  - Keep the pipeline lazy. Read with `Files.lines`, use `IntStream` for numbers, and avoid `sorted` unless you must buffer the whole input.
+  - Do not `collect` in the middle just to inspect data. Page the database instead of loading every row.
+
+- **Can a Stream throw `ConcurrentModificationException`?**
+
+  - Yes. A stream over an `ArrayList` uses the collection's fail-fast check. Adding or removing from that list during the stream changes the mod count.
+  - Collect into a new list, or use `removeIf` on the list itself. Do not mutate the source while the stream is running.
+
 ### Multithreading & Concurrency
 
 - **What are the different ways of creating threads in Java (extend `Thread` vs implement `Runnable`/`Callable`)? Which approach would you follow and why?**
@@ -657,6 +717,51 @@
 
   - v1 is timestamp plus MAC address, so it sorts by time and leaks the host. v4 is random, which is `UUID.randomUUID()`.
   - v7 is Unix time plus random bits, so it is unique and index-friendly. I use v7 for new entity ids and v4 when order does not matter.
+
+- **What is multithreading, and how is a thread different from a process?**
+
+  - Multithreading runs more than one thread in one process so tasks can make progress together.
+  - A process has its own memory. Threads in that process share the heap, which is cheaper and is why they need synchronization.
+
+- **What is an intrinsic lock?**
+
+  - Every Java object has a monitor. `synchronized` acquires that monitor and releases it when the block ends.
+  - You do not create a separate lock object. The lock is the object, or the `Class` object for a static synchronized method.
+
+- **What is a `StampedLock`, and when is it worth the extra complexity?**
+
+  - `StampedLock` adds an optimistic read: the reader does not block a writer, then checks whether a write happened during the read.
+  - It can beat `ReadWriteLock` on a read-heavy path. It is not reentrant, and a failed stamp check must retry or fall back to a real read lock.
+
+- **What is the difference between livelock and starvation?**
+
+  - Livelock means the threads keep running and reacting to each other, but none of them finishes the work.
+  - Starvation means one thread is runnable and still never gets the lock or the CPU, because other threads keep winning.
+
+- **What is a `Phaser`, and how does it differ from a `CyclicBarrier`?**
+
+  - A `Phaser` is a reusable barrier. Threads can register and deregister while the program runs.
+  - A `CyclicBarrier` waits for a fixed number of parties. A `Phaser` fits when the party count changes between phases.
+
+- **What is the difference between a daemon thread and a user thread?**
+
+  - The JVM exits when every user thread has finished, even if daemon threads are still running.
+  - A daemon thread is for background work that must not keep the process alive. Set `setDaemon(true)` before `start()`.
+
+- **How does the JVM schedule threads?**
+
+  - The JVM does not run its own scheduler. It asks the operating system to schedule the threads.
+  - Thread priority is a hint. It is not a guarantee that a high-priority thread runs first.
+
+- **How do you debug a multithreading bug that you cannot reproduce reliably?**
+
+  - Take a thread dump with `jstack` and look for `BLOCKED`, `WAITING`, and a deadlock report.
+  - Log the thread name around lock acquire and release. Intermittent races rarely show up in a single debugger session.
+
+- **What happens if an exception is thrown inside a thread?**
+
+  - An uncaught exception ends that thread. Other threads keep running, and nothing is delivered to the caller unless you set a handler.
+  - On a pool, `submit` stores the failure in the `Future`. Ignoring `get` hides it. `execute` sends it to the uncaught exception handler.
 
 ### Generics
 
@@ -921,6 +1026,21 @@
 
   - Enable `-XX:+HeapDumpOnOutOfMemoryError` and open the dump in Eclipse MAT. The dominator tree shows what retained the memory.
   - I look for an unbounded cache, a list that only grows, or a stuck class loader. I also check whether the error is heap, Metaspace, or a direct buffer.
+
+- **How can a Java application leak memory even though it has a garbage collector?**
+
+  - The collector only frees objects that nothing still references. A static map, a listener that is never removed, or a cache with no eviction keeps the object reachable.
+  - Bound the cache, remove the listener, and do not hold request data in a static field.
+
+- **What happens during a Full GC, and why can it show up as API latency?**
+
+  - A Full GC walks and often compacts the whole heap. Many collectors pause application threads for part of that work.
+  - The API does not answer during the pause. A long pause looks like a sudden latency spike with no slow query in the code.
+
+- **Your Java API suddenly becomes slow in production. Which JVM metrics do you check first?**
+
+  - GC pause time and frequency, heap used versus max, live thread count, and CPU.
+  - Low CPU with high latency usually means threads are waiting: a full pool, a lock, or a blocked downstream call. Confirm with a thread dump before changing code.
 
 - **What is the ClassLoader delegation model?**
 

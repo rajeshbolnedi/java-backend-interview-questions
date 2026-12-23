@@ -1,6 +1,6 @@
 # Spring Boot & Spring Framework
 
-117 questions. Each answer is one or two technical points.
+120 questions. Each answer is one or two technical points.
 
 ### Basics & Core Concepts
 
@@ -370,6 +370,11 @@
   - `@MockitoBean` replaces a bean in the context. The older annotation is `@MockBean`.
   - I mock a downstream client. I do not mock the repository if the point of the test is the query.
 
+- **What is the difference between `@Mock` and `@MockitoBean`?**
+
+  - `@Mock` builds a Mockito fake with no Spring context. Use it in a plain unit test.
+  - `@MockitoBean` puts that fake into the application context in place of the real bean. Use it when the test starts Spring and one collaborator must be stubbed.
+
 - **What does `@DataJpaTest` load, and when do you use Testcontainers?**
 
   - `@DataJpaTest` loads only JPA, repositories, and an in-memory database by default. It rolls back each test.
@@ -548,6 +553,16 @@
 
   - `@EnableAsync` and `@Async` on a method. It runs on a supplied executor and returns `CompletableFuture`.
   - I define the executor with a bounded queue. The default executor is not something I want in production. `@Async` on a private or self-invoked method does not run async.
+
+- **What is the difference between `@Async` and composing `CompletableFuture` directly?**
+
+  - `@Async` is declarative. Spring runs that method on the configured executor. The caller does not choose the pool inside the method.
+  - A `CompletableFuture` chain stays in your code: `supplyAsync`, `thenCompose`, and `exceptionally`. I use that when one method must combine several async calls.
+
+- **Your Spring Boot application is slow to start. What do you check?**
+
+  - The auto-configuration report from `--debug`, a component scan that is wider than the application package, and `@PostConstruct` work that calls a remote system.
+  - `spring.main.lazy-initialization=true` is a diagnostic, not the production fix. It shows whether startup is paying for beans the first request does not need.
 
 ### Spring Cloud
 

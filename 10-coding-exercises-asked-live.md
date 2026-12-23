@@ -1,6 +1,6 @@
 # Coding Exercises (Asked Live)
 
-22 questions.
+24 questions.
 
 - **String validation:** Write a method returning true/false if a string's length is within a range (2–8 or 2–9 inclusive); follow-ups on null handling, exceptions, custom exceptions.
 - **Two largest elements:** Find the two largest elements in a large array — compare sorting vs a single-pass approach in terms of performance.
@@ -24,3 +24,5 @@
 - **First unique character:** Find the first non-repeated character in a string.
 - **Sort a map:** Sort a `HashMap` by its values.
 - **CSV rollup:** Parse a CSV of serial number, name, salary, and country, then count employees and sum salaries per country.
+- **Duplicate values with Streams:** Given a list of integers, return the values that appear more than once.
+- **Second-highest salary:** Given a list of salaries, return the second-highest distinct salary using Streams.

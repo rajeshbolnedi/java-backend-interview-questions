@@ -1,6 +1,6 @@
 # Microservices
 
-58 questions. Each answer is one or two technical points.
+63 questions. Each answer is one or two technical points.
 
 ### Fundamentals
 
@@ -251,6 +251,31 @@
 
   - A timeout shorter than our own deadline, a bulkhead so the slow calls use only their threads, and a circuit breaker.
   - Shed load with a limit on concurrent requests. The aggregator fails fast instead of queueing until it runs out of memory.
+
+- **Why do distributed transactions get hard once each microservice owns its database?**
+
+  - A business step such as place-order, charge, and reserve-stock now spans several databases. One local commit cannot roll the others back.
+  - If payment succeeds and inventory fails, you need an explicit undo. A single `BEGIN`/`COMMIT` is no longer available.
+
+- **What are the trade-offs of two-phase commit across microservices?**
+
+  - A coordinator asks every participant to prepare, then tells them all to commit or abort. The result is strong consistency.
+  - It is slow, the coordinator is a single point of failure, and a crash can leave participants holding locks. I do not use it as the default across services.
+
+- **When is a compensating action not enough?**
+
+  - A refund, a cancel, or a stock release can undo a completed step. A package that has already shipped cannot be un-shipped by a database update.
+  - Compensation also needs a record of which steps finished. Without that, the undo does not know what to reverse.
+
+- **Where should idempotency keys be stored, and how do you handle two duplicate requests at the same time?**
+
+  - Redis is the usual store: low latency and a TTL. A payment also keeps a unique constraint in the database.
+  - Claim the key with `SETNX` / `setIfAbsent`, not a check followed by a set. The loser gets 409, or waits and then returns the first response.
+
+- **A client retries the same request after a timeout. How do you keep the result consistent?**
+
+  - A timeout can mean the response was lost after the server finished. The retry must return the stored result, not run the charge again.
+  - Keep a state such as pending, processing, and completed. Forward the same idempotency key to the downstream gateway so it does not charge twice either.
 
 ### Scaling & Observability
 

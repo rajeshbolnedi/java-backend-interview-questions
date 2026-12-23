@@ -1,6 +1,6 @@
 # Kafka & Messaging
 
-129 questions. Each answer is one or two technical points.
+133 questions. Each answer is one or two technical points.
 
 ### Fundamentals
 
@@ -325,6 +325,21 @@
   - Auto-commit commits the last polled offset on a timer, including records I have not finished.
   - I disable it and commit after the database transaction commits. Auto-commit can lose a record I polled and then failed to process.
 
+- **What is the difference between `session.timeout.ms` and `max.poll.interval.ms`?**
+
+  - `session.timeout.ms` is how long the broker waits for a heartbeat before it treats the consumer as dead.
+  - `max.poll.interval.ms` is how long processing may take between `poll` calls. Slow work that exceeds it triggers a rebalance even if heartbeats are still arriving.
+
+- **What do `fetch.min.bytes` and `fetch.max.wait.ms` change?**
+
+  - `fetch.min.bytes` tells the broker to wait until that much data is ready, instead of returning a tiny fetch.
+  - `fetch.max.wait.ms` caps that wait. Together they trade a little latency for fewer, larger fetches.
+
+- **A `@KafkaListener` with `concurrency=6` processes messages for the same key out of order. Why, and how do you keep per-key order?**
+
+  - Kafka orders records only inside one partition. Six listener threads read different partitions. If the same key is not pinned to one partition, those records can be handled by different threads.
+  - The producer must use a stable key, such as the order id. Same key, same partition, one consumer thread, and the original order is kept.
+
 - **How are offsets managed when there are multiple consumers on a topic?**
 
   - Offsets are stored per group and per partition, in the internal `__consumer_offsets` topic.
@@ -550,6 +565,11 @@
 
   - A partition is a log: an ordered, append-only sequence of records, each with an offset.
   - The log is split into segment files. Each segment has an index so a fetch can jump to an offset. Kafka's data log is that structure, not an application log file.
+
+- **What is a Kafka log segment, and why does Kafka split the log that way?**
+
+  - A segment is one chunk of a partition log: a `.log` file, an offset `.index`, and a `.timeindex`. Only the newest segment accepts writes.
+  - Retention deletes whole expired segments instead of rewriting one giant file. A segment rolls when it hits `log.segment.bytes` or the roll time, whichever comes first.
 
 ### Kafka Streams & Comparisons
 

@@ -1,6 +1,6 @@
 # Scenario-Based / Behavioral / HR
 
-56 questions.
+64 questions.
 
 ### Introduction & Background
 
@@ -66,6 +66,14 @@
 - How do you trace a request across microservices?
 - Describe a problem that wasn't caught in development but surfaced in production with client impact (e.g., Kafka consumer lag under real traffic) — how did you tackle it?
 - What was the most challenging technical problem you have worked on?
+- A thread pool's queue keeps growing and memory climbs. What is misconfigured, and how do you fix it?
+- Two service instances increment the same Redis counter and the final count is too low. What is the race, and how do you make the increment atomic?
+- The application throws `ConcurrentModificationException` in production but never in tests. What is different, and how do you fix the shared collection?
+- A scheduled job takes longer on every run until the application hangs. What thread-level check do you do first?
+- You suspect a memory leak is actually threads that never exit. How do you confirm a thread leak, and what usually causes it?
+- `ExecutorService.shutdown()` returns in tests but the process hangs in production. What is missing from the shutdown path?
+- A `synchronized` block that used to be cheap is now the bottleneck after traffic grew 10x. How do you tell lock contention from a slow query or a GC pause?
+- Explain a production multithreading issue you solved: the symptom, how you diagnosed it, and the fix.
 
 ### HR / Closing
 

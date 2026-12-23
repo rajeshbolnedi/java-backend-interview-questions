@@ -1,6 +1,6 @@
 # SQL, Databases & JPA/Hibernate
 
-60 questions. Each answer is one or two technical points.
+61 questions. Each answer is one or two technical points.
 
 ### SQL Queries
 
@@ -254,6 +254,11 @@
 
   - A loop that touches a lazy association runs one query per row. That is the N+1.
   - Fix it with a join fetch, an `@EntityGraph`, or `@BatchSize`. I look at the SQL log to confirm it became one query. Paging and a join fetch together need care because the page is applied in memory.
+
+- **Does Spring Boot prevent N+1 queries on its own?**
+
+  - No. Boot wires JPA. A lazy association touched in a loop still runs one query per parent.
+  - The fix is in the query: `JOIN FETCH` or `@EntityGraph`. I confirm it in the SQL log.
 
 - **What is the difference between lazy and eager loading in JPA?**
 

@@ -1,6 +1,6 @@
 # Design Patterns & System Design
 
-37 questions.
+38 questions.
 
 ### Design Patterns
 
@@ -9,6 +9,7 @@
 - What design pattern did you use when breaking a monolith into microservices (strangler fig), and what benefits did you observe?
 - Are you familiar with the circuit breaker pattern? Which library do you prefer (Resilience4j, Hystrix)?
 - Explain the saga pattern for distributed transactions — with one example. What is the difference between choreography and orchestration?
+- When would you choose two-phase commit, a saga, or event-driven eventual consistency for a cross-service workflow?
 - What is Domain-Driven Design (DDD)?
 - How is the builder pattern used in Spring Boot apps (complex constructors, reducing boilerplate)?
 - What is the singleton pattern and how is it implemented in Spring? Give a real scenario where you used it.
