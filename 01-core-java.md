@@ -1,6 +1,6 @@
 # Core Java
 
-217 questions. Each answer is one or two technical points.
+242 questions. Each answer is one or two technical points.
 
 ### Java Versions & New Features
 
@@ -74,6 +74,16 @@
   - `var` infers a local variable's type from its initializer. The variable is still statically typed.
   - It is not allowed for fields, method signatures, or `var x = null`, because there is no type to infer.
 
+- **What new features were introduced in Java 9, Java 10, and Java 11?**
+
+  - Java 9 added the module system, the `jshell` REPL, and factory methods such as `List.of`.
+  - Java 10 added `var`. Java 11 added `HttpClient`, `String` methods such as `isBlank`, and made 11 an LTS release.
+
+- **How does the Java module system work?**
+
+  - A module declares what it exports and what it requires in `module-info.java`. Code outside the module cannot use a package that is not exported.
+  - The JDK itself is modular. Strong encapsulation means reflection into `java.*` internals fails unless that package is opened.
+
 ### Language Fundamentals
 
 - **What is the difference between JDK, JRE, and JVM?**
@@ -85,6 +95,31 @@
 
   - `javac` emits bytecode, not a native binary. The same class file runs on any OS that has a JVM.
   - The JVM interprets that bytecode or compiles it with the JIT for the local CPU.
+
+- **What are the main features of Java?**
+
+  - Java is object-oriented, statically typed, and compiled to bytecode that a JVM runs. Garbage collection manages heap memory.
+  - The standard library covers collections, concurrency, I/O, and networking, so the same language runs from a laptop to a server.
+
+- **What are some non-object-oriented features of Java?**
+
+  - Primitives such as `int` and `boolean` are not objects. `static` members belong to the class, not to an instance.
+  - Operators, arrays, and autoboxing sit beside the object model. Java is object-oriented, and these pieces are the exceptions.
+
+- **Is Java a pure object-oriented language? Why or why not?**
+
+  - No. A pure object-oriented language treats every value as an object.
+  - Java keeps primitives, and it allows `static` methods that are not called on an instance.
+
+- **What does it mean that Java is a statically typed language?**
+
+  - Every variable has a type known at compile time. `int count = "5"` fails to compile.
+  - The compiler checks calls and assignments before the program runs. `var` still has a fixed type after inference.
+
+- **What is the difference between a path and a classpath in Java?**
+
+  - The path is the operating-system search path for executables such as `java` and `javac`.
+  - The classpath is where the JVM looks for application classes and jars. A missing class on the classpath is `ClassNotFoundException` or `NoClassDefFoundError`.
 
 - **What is the difference between `==` and `.equals()`?**
 
@@ -114,6 +149,11 @@
 
   - No. A subclass static method hides the parent method. The compiler binds the call to the reference type.
   - Polymorphism applies to instance methods only.
+
+- **Can you overload a static method?**
+
+  - Yes. Two static methods can share a name when their parameter lists differ, the same rule as instance methods.
+  - The compiler picks the overload from the argument types. There is still no runtime override.
 
 - **What is the `static` keyword, what can be static, and what is a static initializer block?**
 
@@ -430,6 +470,11 @@
 
   - A lambda is an anonymous function that implements a functional interface: `(a, b) -> a.compareTo(b)`.
   - It removes the one-off class or anonymous class you used to write for a comparator, a listener, or a stream operation.
+
+- **Can you throw any exception inside a lambda expression?**
+
+  - A lambda can throw an unchecked exception. A checked exception must be handled inside the lambda, or the functional interface must declare it.
+  - `Function` and the stream interfaces do not declare checked exceptions, so a checked failure is wrapped or caught inside the lambda.
 
 - **What is a method reference, and when would you use it instead of a lambda?**
 
@@ -946,6 +991,11 @@
   - Composition when the class uses a collaborator, `has-a`, and should not inherit that collaborator's whole contract.
   - Inheritance only when the subtype truly `is-a` parent and must be substitutable for it.
 
+- **What is the Liskov Substitution Principle?**
+
+  - A subtype must be usable anywhere the parent type is expected, without breaking the caller's assumptions.
+  - A subclass that throws on a method the parent allows, or that tightens a precondition, violates it. Callers of the parent then fail.
+
 - **What is an anonymous inner class, and what kinds of nested classes does Java have?**
 
   - An anonymous class is a one-off subclass or interface implementation written at the use site. It has no name.
@@ -1070,6 +1120,21 @@
   - Database round trips and missing indexes first, then chatty HTTP calls, then serializing a large object graph.
   - Lock contention shows up after those. I confirm with the query log or a profiler before changing code.
 
+- **What tools do you use for Java profiling?**
+
+  - Java Flight Recorder and JDK Mission Control for CPU, allocation, and lock samples with low overhead.
+  - async-profiler or VisualVM when I need a flame graph. I profile the slow path, then change the code the profile names.
+
+- **What are some coding best practices in Java?**
+
+  - Keep methods small, name the business action, and fail at the boundary instead of returning a silent null.
+  - Prefer immutability, close resources with try-with-resources, and do not catch `Exception` and ignore it.
+
+- **What IDEs are commonly used for Java development?**
+
+  - IntelliJ IDEA is the one I use for Spring Boot. Eclipse and VS Code with the Java extensions are the other common choices.
+  - The IDE matters for refactoring, debugging, and running tests. The build still comes from Maven or Gradle, not from the IDE.
+
 - **What recent algorithms have you used (e.g., SHA-256, RSA)?**
 
   - SHA-256 for a checksum or a token fingerprint. RSA or ECDSA to sign and verify a payload.
@@ -1111,3 +1176,67 @@
 
   - A loader asks its parent to find the class before it searches itself. This is parent-first delegation.
   - The bootstrap loader loads the core JDK, the platform loader loads the JDK modules, and the application loader loads the classpath. A jar cannot replace `java.lang.String` because the parent finds it first.
+
+- **How does the Just-In-Time compiler work?**
+
+  - The JVM starts by interpreting bytecode. Methods that run often are compiled to native code and cached.
+  - Later calls use that native code. The compiler can inline and optimize based on what the program actually does.
+
+- **What are reference types in Java?**
+
+  - A strong reference keeps an object alive. A soft reference is cleared when memory is low, which suits a cache.
+  - A weak reference is cleared at the next collection if nothing else holds the object. A phantom reference is used to run cleanup after the object is gone.
+
+- **What is escape analysis in Java?**
+
+  - The JIT checks whether an object is used only inside one method or thread.
+  - If the object does not escape, the JVM can allocate it on the stack or split it into fields, which avoids heap allocation and some locks.
+
+### I/O and Networking
+
+- **Explain the Java I/O streams model.**
+
+  - A stream is a sequence of bytes or characters. `InputStream` and `Reader` read. `OutputStream` and `Writer` write.
+  - Streams are chained: a file stream, then a buffer, then a reader. Closing the outer stream closes the chain.
+
+- **What is the difference between `File` and `Path` in Java?**
+
+  - `File` is the older class for a file or directory name. `Path` is the NIO.2 replacement and works with `Files`.
+  - `Path` handles separators, normalization, and symbolic links more clearly. New code uses `Path` and `Files`.
+
+- **How do you read and write text files in Java?**
+
+  - `Files.readString(path)` and `Files.writeString(path, text)` for a small file. `Files.lines` or a `BufferedReader` for a large one.
+  - Specify `StandardCharsets.UTF_8`. Close the reader, which try-with-resources does.
+
+- **What is the difference between `InputStream` and `Reader`?**
+
+  - `InputStream` reads raw bytes. `Reader` reads characters and applies a charset.
+  - Binary data such as an image uses a stream. Text uses a reader, usually wrapped in a buffer.
+
+- **What is a socket in Java, and how do you create a simple client-server application?**
+
+  - A socket is one end of a TCP connection. The server listens, the client connects, and both sides read and write streams.
+  - The server loops on `accept`. Each accepted socket is one client. Production services usually sit behind HTTP rather than a raw socket.
+
+- **What are the roles of `ServerSocket` and `Socket`?**
+
+  - `ServerSocket` binds a port and waits. `accept` returns a `Socket` for the client that connected.
+  - `Socket` is the connected endpoint on both sides. Its input and output streams carry the bytes.
+
+- **What does `HttpURLConnection` do?**
+
+  - It opens an HTTP connection, sets the method and headers, and reads the status and body.
+  - New code uses `java.net.http.HttpClient`. `HttpURLConnection` is the older API and is easy to leave open.
+
+### Security
+
+- **What is the Java security model?**
+
+  - The JVM verifies bytecode, and the class loader keeps core classes from being replaced. Access modifiers and the module system limit what code can reach.
+  - Application security still sits above that: authentication, authorization, and not trusting input. The old sandbox model is not what a Spring service relies on.
+
+- **What is the role of `SecurityManager` in Java?**
+
+  - `SecurityManager` used to decide whether code could read a file, open a socket, or exit the JVM.
+  - It was deprecated in Java 17 and removed later. A service uses the container, the OS, and application authorization instead.

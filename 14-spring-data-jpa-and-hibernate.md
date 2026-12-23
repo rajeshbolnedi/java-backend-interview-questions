@@ -1,6 +1,6 @@
 # Spring Data JPA & Hibernate
 
-53 questions. Each answer is one or two technical points.
+54 questions. Each answer is one or two technical points.
 
 ### JPA, Hibernate, and Spring Data
 
@@ -184,6 +184,11 @@
   - Fetch one collection in the query, and load the other with a second query or `@BatchSize`. A `Set` avoids the bag problem, but two large joins can still explode the row count.
 
 ### Persistence Context and Hibernate
+
+- **How does Hibernate ORM work?**
+
+  - Hibernate maps an entity class to a table. A load returns a managed object, and a change to that object is tracked in the persistence context.
+  - On flush, Hibernate compares the current state with the snapshot and writes the SQL. The application works with objects. Hibernate writes the rows.
 
 - **What is the persistence context?**
 

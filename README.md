@@ -4,22 +4,22 @@ Questions from real project work, grouped by category. Additional questions from
 
 ## Categories
 
-- [Core Java](01-core-java.md) — 217 questions
+- [Core Java](01-core-java.md) — 242 questions
 - [Spring Boot & Spring Framework](02-spring-boot-and-spring-framework.md) — 120 questions
 - [Microservices](03-microservices.md) — 63 questions
 - [Kafka & Messaging](04-kafka-and-messaging.md) — 134 questions
 - [AWS & Cloud](05-aws-and-cloud.md) — 30 questions
 - [React / Frontend](06-react-frontend.md) — 27 questions
 - [Terraform, DevOps, CI/CD, Docker & Kubernetes](07-terraform-devops-ci-cd-docker-and-kubernetes.md) — 35 questions
-- [SQL & Databases](08-sql-databases-and-jpa-hibernate.md) — 46 questions
+- [SQL & Databases](08-sql-databases-and-jpa-hibernate.md) — 50 questions
 - [Design Patterns & System Design](09-design-patterns-and-system-design.md) — 38 questions
 - [Coding Exercises (Asked Live)](10-coding-exercises-asked-live.md) — 24 questions
 - [Scenario-Based / Behavioral / HR](11-scenario-based-behavioral-hr.md) — 64 questions
 - [LangChain4j & Spring AI](12-langchain4j-and-spring-ai.md) — 10 questions
 - [Angular](13-angular.md) — 16 questions
-- [Spring Data JPA & Hibernate](14-spring-data-jpa-and-hibernate.md) — 53 questions
+- [Spring Data JPA & Hibernate](14-spring-data-jpa-and-hibernate.md) — 54 questions
 
-**877 questions** across 14 categories.
+**907 questions** across 14 categories.
 
 ## Repository templates
 

@@ -1,6 +1,6 @@
 # SQL & Databases
 
-46 questions. Each answer is one or two technical points.
+50 questions. Each answer is one or two technical points.
 
 ### SQL Queries
 
@@ -194,6 +194,26 @@
   - A stored public URL breaks when the bucket, the region, or the CDN host changes, and it can leak a private object.
 
 ### Spring Boot Data Access
+
+- **What is JDBC, and how do you connect to a database in Java?**
+
+  - JDBC is the Java API for SQL. The driver implements it for one database.
+  - `DriverManager` or a `DataSource` opens a `Connection`. A `PreparedStatement` runs the SQL, and the `ResultSet` is read and closed.
+
+- **What is the role of `DriverManager` in JDBC?**
+
+  - `DriverManager` picks a registered driver that accepts the JDBC URL and returns a `Connection`.
+  - A Spring Boot app usually does not call it directly. The pool's `DataSource` opens connections, and the driver is on the classpath.
+
+- **How do you handle transactions in JDBC?**
+
+  - `connection.setAutoCommit(false)`, run the statements, then `commit`. On failure, `rollback`.
+  - The connection returns to the pool only after the transaction ends. Spring's `@Transactional` does this around the service method.
+
+- **What is a `PreparedStatement`, and how does it prevent SQL injection?**
+
+  - A `PreparedStatement` sends SQL with `?` placeholders, then binds values separately.
+  - The database treats a bound value as data, not as SQL. Concatenating user input into the statement is what allows injection.
 
 - **How do you configure a DataSource in Spring Boot?**
 
