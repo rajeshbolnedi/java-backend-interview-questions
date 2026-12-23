@@ -13,7 +13,7 @@ Questions from real project work, grouped by category.
 - [Terraform, DevOps, CI/CD, Docker & Kubernetes](07-terraform-devops-ci-cd-docker-and-kubernetes.md) — 35 questions
 - [SQL & Databases](08-sql-databases-and-jpa-hibernate.md) — 77 questions
 - [Design Patterns & System Design](09-design-patterns-and-system-design.md) — 38 questions
-- [Coding Exercises](coding-exercises.md) — 24 questions
+- [Coding Exercises](coding-exercises.md) — 54 questions
 - [Scenario-Based / Behavioral / HR](11-scenario-based-behavioral-hr.md) — 64 questions
 - [LangChain4j & Spring AI](12-langchain4j-and-spring-ai.md) — 10 questions
 - [Angular](13-angular.md) — 62 questions
@@ -21,7 +21,7 @@ Questions from real project work, grouped by category.
 - [Redis](15-redis.md) — 27 questions
 - [MongoDB](16-mongodb.md) — 27 questions
 
-**1148 questions** across 16 categories.
+**1178 questions** across 16 categories.
 
 ## Repository templates
 
