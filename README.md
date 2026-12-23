@@ -23,6 +23,10 @@ Questions from real project work, grouped by category. Additional questions from
 
 **1145 questions** across 16 categories.
 
+## System flow
+
+- [System flow](system-flow.md) — request and response diagrams for each technology category
+
 ## Repository templates
 
 - [Repository templates](repository-templates.md) — Java on AWS, React on AWS, and Angular on AWS
