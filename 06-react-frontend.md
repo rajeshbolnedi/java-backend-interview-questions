@@ -2,36 +2,6 @@
 
 71 questions. Each answer is one or two technical points.
 
-## System flow
-
-```mermaid
-flowchart LR
-  subgraph request [Request]
-    browser[Browser] --> bundle[JavaScript bundle]
-    bundle --> router[Router]
-    router --> guard[Route guard]
-    guard --> page[Page component]
-    page --> child[Child component]
-    child --> hooks[Hooks]
-    hooks --> local[Local state]
-    hooks --> context[Shared context]
-    hooks --> cache[Server-state cache]
-    cache --> http[HTTP client]
-    http --> interceptor[Request interceptor]
-    interceptor --> api[Backend API]
-  end
-  subgraph response [Response]
-    api2[Backend API] --> interceptor2[Response interceptor]
-    interceptor2 --> cache2[Server-state cache]
-    cache2 --> child2[Child component]
-    local2[Local state] --> child2
-    context2[Shared context] --> child2
-    child2 --> reconcile[Reconcile]
-    reconcile --> dom[DOM update]
-    dom --> browser2[Browser]
-  end
-```
-
 - **Walk through the end-to-end authentication flow using Spring Security with JWT, starting from the React frontend.**
 
   - The React app posts credentials to the login API, keeps the short-lived access token in memory, and keeps the refresh token in an HttpOnly cookie.
@@ -398,3 +368,45 @@ flowchart LR
 
   - No. Store state is readable from JavaScript and often logged by DevTools.
   - I keep the access token in memory and the refresh token in an HttpOnly cookie. Redux can hold the user profile, not the secret.
+
+## System flow
+
+```mermaid
+flowchart LR
+  subgraph request [Request]
+    browser[Browser] --> bundle[JavaScript bundle]
+    bundle --> router[Router]
+    router --> guard[Route guard]
+    guard --> page[Page component]
+    page --> child[Child component]
+    child --> hooks[Hooks]
+    hooks --> state[Local state]
+    child --> query[Server-state cache]
+    query --> http[HTTP client]
+    http --> cors[CORS]
+    cors --> api[Spring API]
+  end
+  subgraph stateflow [Shared state]
+    child --> dispatch[Dispatch]
+    dispatch --> action[Action]
+    action --> middleware[Thunk or saga]
+    middleware --> reducer[Reducer]
+    reducer --> store[Store]
+    store --> selector[Selector]
+    selector --> child
+    child --> context[Context]
+    context --> child
+  end
+  subgraph response [Response]
+    api --> cors
+    cors --> http
+    http --> query
+    query --> child
+    child --> vdom[Virtual DOM]
+    vdom --> dom[DOM]
+    dom --> browser
+    login[Login] --> token[Access token in memory]
+    token --> http
+    login --> cookie[Refresh token cookie]
+  end
+```

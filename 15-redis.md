@@ -2,34 +2,6 @@
 
 27 questions. Each answer is one or two technical points.
 
-## System flow
-
-```mermaid
-flowchart LR
-  subgraph hit [Cache hit]
-    app[Application] --> client[Redis client]
-    client --> pool[Connection]
-    pool --> command[GET command]
-    command --> cache[(Redis)]
-    cache --> value[Cached value]
-    value --> decode[Deserialize]
-    decode --> app2[Application]
-  end
-  subgraph miss [Cache miss]
-    app3[Application] --> client3[Redis client]
-    client3 --> cache3[(Redis)]
-    cache3 --> missNode[Miss]
-    missNode --> source[(Source of truth)]
-    source --> app4[Application]
-    app4 --> encode[Serialize]
-    encode --> ttl[Set with TTL]
-    ttl --> cache4[(Redis)]
-    cache4 --> evict[Eviction policy]
-    evict --> ack[Ack]
-    ack --> app5[Application]
-  end
-```
-
 - **What is Redis, and what do you use it for?**
 
   - Redis is an in-memory data store. I use it as a cache, a session store, a rate-limit counter, and a short-lived lock.
@@ -164,3 +136,41 @@ flowchart LR
 
   - Redis needs stable storage if persistence matters, a memory limit that matches `maxmemory`, and a disruption budget so a node drain does not drop the only primary.
   - Clients must reconnect and follow the new primary. I prefer a managed Redis unless the cluster already operates it well.
+
+## System flow
+
+```mermaid
+flowchart LR
+  subgraph request [Request]
+    app[Spring Boot] --> client[Redis client]
+    client --> command[Command]
+    command --> key[Key and TTL]
+    key --> types[String, hash, list, set, stream]
+    types --> redis[(Redis)]
+  end
+  subgraph cache [Cache aside]
+    app --> redis
+    redis -->|hit| app
+    redis -->|miss| db[(Source of truth)]
+    db --> app
+    app --> redis
+    redis --> evict[maxmemory and eviction]
+  end
+  subgraph response [Response]
+    redis --> types
+    types --> client
+    client --> app
+    app --> pipe[Pipeline or Lua]
+    pipe --> redis
+    redis --> persist[RDB and AOF]
+  end
+  subgraph ha [Availability]
+    redis --> replica[Replica]
+    replica --> sentinel[Sentinel]
+    redis --> cluster[Cluster]
+    sentinel --> client
+    cluster --> client
+    redis --> pubsub[Pub/sub]
+    secure[Auth and TLS] --> redis
+  end
+```

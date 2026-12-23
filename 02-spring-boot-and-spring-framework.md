@@ -2,41 +2,6 @@
 
 140 questions. Each answer is one or two technical points.
 
-## System flow
-
-```mermaid
-flowchart LR
-  subgraph request [Request]
-    client[Client] --> dns[DNS]
-    dns --> tls[TLS]
-    tls --> lb[Load balancer]
-    lb --> security[Security filter chain]
-    security --> cors[CORS filter]
-    cors --> dispatcher[Dispatcher servlet]
-    dispatcher --> mapping[Handler mapping]
-    mapping --> controller[Controller]
-    controller --> binding[Request binding]
-    binding --> validator[Validation]
-    validator --> service[Service]
-    service --> tx[Transaction manager]
-    tx --> repository[Repository]
-    repository --> jdbc[JDBC]
-    jdbc --> pool[Connection pool]
-    pool --> db[(Database)]
-  end
-  subgraph response [Response]
-    db2[(Database)] --> pool2[Connection pool]
-    pool2 --> jdbc2[JDBC]
-    jdbc2 --> repository2[Repository]
-    repository2 --> service2[Service]
-    service2 --> controller2[Controller]
-    controller2 --> advice[Response advice]
-    advice --> dispatcher2[Dispatcher servlet]
-    dispatcher2 --> security2[Security filter chain]
-    security2 --> client2[Client]
-  end
-```
-
 ### Basics & Core Concepts
 
 - **What is Spring Boot? How is it different from the Spring Framework?**
@@ -755,3 +720,55 @@ flowchart LR
 
   - CLOSED lets calls through and counts failures. OPEN fails fast. HALF_OPEN lets a few calls through to test recovery.
   - Resilience4j is configured with the failure-rate threshold, the wait in OPEN, and the number of permitted calls in HALF_OPEN. A slow-call threshold belongs there too.
+
+## System flow
+
+```mermaid
+flowchart LR
+  subgraph startup [Startup]
+    build[Maven or Gradle] --> jar[Application jar]
+    jar --> run[SpringApplication.run]
+    run --> boot[Auto-configuration]
+    props[Profiles and external config] --> boot
+    boot --> context[ApplicationContext]
+    context --> beans[Controller, service, repository]
+    context --> aop[AOP proxy]
+  end
+  subgraph request [Request]
+    client[Client] --> tls[TLS]
+    tls --> tomcat[Embedded Tomcat]
+    tomcat --> security[Security filter chain]
+    security --> jwt[JWT or OAuth2]
+    jwt --> cors[CORS]
+    cors --> dispatcher[DispatcherServlet]
+    dispatcher --> controller[RestController]
+    controller --> valid[Validation]
+    valid --> service[Service]
+    service --> tx[Transaction]
+    tx --> repo[Repository]
+    repo --> pool[Connection pool]
+    pool --> db[(Database)]
+  end
+  subgraph response [Response]
+    db --> pool
+    pool --> repo
+    repo --> service
+    service --> controller
+    controller --> advice[Exception advice]
+    advice --> dispatcher
+    dispatcher --> security
+    security --> client
+  end
+  subgraph side [Side calls]
+    service --> cache[Redis cache]
+    cache --> service
+    service --> http[WebClient or Feign]
+    http --> other[Other service]
+    other --> http
+    gateway[Cloud Gateway] --> eureka[Eureka]
+    eureka --> breaker[Resilience4j]
+    breaker --> service
+    config[Config server] --> props
+    actuator[Actuator] --> service
+  end
+```

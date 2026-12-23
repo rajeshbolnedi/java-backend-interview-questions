@@ -2,37 +2,6 @@
 
 27 questions. Each answer is one or two technical points.
 
-## System flow
-
-```mermaid
-flowchart LR
-  subgraph request [Request]
-    app[Application] --> driver[Driver]
-    driver --> pool[Connection pool]
-    pool --> db[(Database)]
-    db --> collection[Collection]
-    collection --> parser[Query parser]
-    parser --> planner[Query planner]
-    planner --> index[Index]
-    index --> document[Document]
-    document --> project[Projection]
-  end
-  subgraph response [Response]
-    project2[Projection] --> cursor[Cursor]
-    cursor --> driver2[Driver]
-    driver2 --> decode[Decode document]
-    decode --> app2[Application]
-  end
-  subgraph write [Write]
-    app3[Application] --> driver3[Driver]
-    driver3 --> collection3[Collection]
-    collection3 --> journal[Journal]
-    journal --> disk[(Disk)]
-    disk --> ack[Write ack]
-    ack --> app4[Application]
-  end
-```
-
 - **What is MongoDB, and how is it different from a relational database?**
 
   - MongoDB stores BSON documents in collections. A document can hold nested fields and arrays, and two documents in one collection can differ.
@@ -167,3 +136,42 @@ flowchart LR
 
   - If the children are few and always read with the parent, I embed them. If the children grow without a bound, I store the parent id on each child document.
   - An array that grows forever will hit the document size limit and rewrite a large document on every append.
+
+## System flow
+
+```mermaid
+flowchart LR
+  subgraph request [Request]
+    java[Java service] --> driver[Driver]
+    driver --> pool[Connection pool]
+    pool --> db[(Database)]
+    db --> coll[Collection]
+    coll --> query[Find and projection]
+    query --> planner[Query planner]
+    planner --> index[Index]
+    index --> doc[Document]
+  end
+  subgraph response [Response]
+    doc --> cursor[Cursor]
+    coll --> agg[Aggregation and lookup]
+    agg --> cursor
+    cursor --> driver
+    driver --> java
+    doc --> embed[Embedded children]
+    doc --> ref[Referenced children]
+  end
+  subgraph write [Write]
+    java --> driver
+    driver --> coll
+    coll --> journal[Journal]
+    journal --> wired[WiredTiger]
+    wired --> disk[(Disk)]
+    coll --> concern[Write concern]
+    concern --> primary[Primary]
+    primary --> oplog[Oplog]
+    oplog --> secondary[Secondary]
+    primary --> shard[Shards]
+    coll --> change[Change stream]
+    change --> java
+  end
+```

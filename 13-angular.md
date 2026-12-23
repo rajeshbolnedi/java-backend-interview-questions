@@ -2,31 +2,6 @@
 
 62 questions. Each answer is one or two technical points.
 
-## System flow
-
-```mermaid
-flowchart LR
-  subgraph request [Request]
-    browser[Browser] --> bootstrap[Bootstrap]
-    bootstrap --> router[Router]
-    router --> guard[Route guard]
-    guard --> resolver[Resolver]
-    resolver --> component[Component]
-    component --> service[Service]
-    service --> interceptor[HTTP interceptor]
-    interceptor --> api[Backend API]
-  end
-  subgraph response [Response]
-    api2[Backend API] --> interceptor2[HTTP interceptor]
-    interceptor2 --> service2[Service]
-    service2 --> component2[Component]
-    component2 --> binding[Template binding]
-    binding --> detect[Change detection]
-    detect --> dom[DOM update]
-    dom --> browser2[Browser]
-  end
-```
-
 ### Components and directives
 
 - **What is an Angular directive, and what are the three kinds?**
@@ -352,3 +327,45 @@ flowchart LR
 
   - Transclusion inserts the markup from inside the directive tag into the directive template. `ng-transclude` is the insertion point.
   - It is how a panel directive wraps content the caller supplies.
+
+## System flow
+
+```mermaid
+flowchart LR
+  subgraph request [Request]
+    cli[CLI build] --> browser[Browser]
+    browser --> boot[Bootstrap]
+    boot --> injector[Injector]
+    browser --> router[Router]
+    router --> guard[Route guard]
+    guard --> resolver[Resolver]
+    resolver --> component[Component]
+    component --> service[Service]
+    injector --> service
+    service --> interceptor[HTTP interceptor]
+    interceptor --> http[HttpClient]
+    http --> api[Backend API]
+  end
+  subgraph response [Response]
+    api --> http
+    http --> interceptor
+    interceptor --> service
+    service --> component
+    component --> template[Template]
+    template --> bind[Binding, directive, pipe]
+    bind --> detect[Change detection]
+    detect --> browser
+  end
+  subgraph side [Side paths]
+    component --> child[Child input and output]
+    child --> component
+    component --> forms[Reactive form]
+    component --> rxjs[RxJS]
+    component --> ngrx[NgRx store]
+    ngrx --> component
+    ngapp[AngularJS ng-app] --> scope[Controller and scope]
+    scope --> digest[Digest cycle]
+    digest --> httpjs[$http]
+    httpjs --> scope
+  end
+```

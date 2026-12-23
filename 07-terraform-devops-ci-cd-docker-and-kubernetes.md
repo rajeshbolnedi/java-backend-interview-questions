@@ -2,39 +2,6 @@
 
 35 questions. Each answer is one or two technical points.
 
-## System flow
-
-```mermaid
-flowchart LR
-  subgraph deliver [Deliver]
-    dev[Developer] --> git[Git repository]
-    git --> pr[Pull request]
-    pr --> ci[CI pipeline]
-    ci --> checkout[Checkout]
-    checkout --> build[Build]
-    build --> tests[Tests]
-    tests --> scan[Security scan]
-    scan --> package[Package]
-    package --> image[Container image]
-    image --> registry[Image registry]
-    iac[Infrastructure as code] --> plan[Plan]
-    plan --> apply[Apply]
-    apply --> network[Network and IAM]
-    network --> cluster[Orchestrator]
-    registry --> pull[Image pull]
-    pull --> cluster
-    cluster --> rollout[Rollout]
-    rollout --> workload[Running workload]
-    workload --> probe[Health probe]
-    probe --> service[Cluster service]
-  end
-  subgraph feedback [Feedback]
-    service2[Cluster service] --> logs[Logs and metrics]
-    logs --> ci2[CI pipeline]
-    ci2 --> dev2[Developer]
-  end
-```
-
 ### Terraform
 
 - **What was your experience and involvement with Terraform in your recent project?**
@@ -219,3 +186,42 @@ flowchart LR
 
   - Yes. An index, a sourcetype, and a filter on the trace id or the error string, then `stats count by status`.
   - `index=app sourcetype=spring traceId=abc | stats count by logger` is the shape. I look at the time window of the incident, not the whole day.
+
+## System flow
+
+```mermaid
+flowchart LR
+  subgraph infra [Infrastructure]
+    tf[Terraform] --> plan[Plan]
+    plan --> state[Remote state]
+    state --> apply[Apply]
+    apply --> cloud[Network, cluster, IAM]
+  end
+  subgraph build [Build]
+    git[Git push] --> ci[CI pipeline]
+    ci --> maven[Maven build]
+    maven --> junit[JUnit]
+    junit --> sonar[SonarQube gate]
+    sonar --> image[Docker image]
+    image --> registry[Registry]
+  end
+  subgraph run [Run]
+    registry --> deploy[Deployment]
+    cloud --> deploy
+    deploy --> pod[Pod]
+    secret[ConfigMap and Secret] --> pod
+    pod --> live[Liveness probe]
+    pod --> ready[Readiness probe]
+    ready --> svc[Service]
+    svc --> ingress[Ingress and TLS]
+  end
+  subgraph release [Release]
+    ingress --> blue[Blue-green]
+    ingress --> canary[Canary]
+    blue --> rollback[Rollback]
+    canary --> rollback
+    pod --> logs[Logs]
+    logs --> monitor[Splunk or CloudWatch]
+    monitor --> ci
+  end
+```

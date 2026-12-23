@@ -2,40 +2,6 @@
 
 67 questions. Each answer is one or two technical points.
 
-## System flow
-
-```mermaid
-flowchart LR
-  subgraph request [Request]
-    user[User] --> dns[DNS]
-    dns --> waf[WAF]
-    waf --> lb[Load balancer]
-    lb --> listener[Listener]
-    listener --> rule[Listener rule]
-    rule --> target[Target group]
-    target --> health[Health check]
-    health --> subnet[Private subnet]
-    subnet --> sg[Security group]
-    sg --> compute[Private compute]
-    compute --> role[IAM role]
-    role --> secrets[Secrets store]
-    role --> db[(Managed database)]
-    role --> cache[Cache]
-    role --> storage[Object storage]
-    role --> queue[Queue]
-    compute --> logs[Logs and metrics]
-  end
-  subgraph response [Response]
-    db2[(Managed database)] --> compute2[Private compute]
-    cache2[Cache] --> compute2
-    storage2[Object storage] --> compute2
-    queue2[Queue] --> compute2
-    compute2 --> target2[Target group]
-    target2 --> lb2[Load balancer]
-    lb2 --> user2[User]
-  end
-```
-
 ### AWS fundamentals
 
 - **How do a Region, an Availability Zone, and an edge location differ?**
@@ -394,3 +360,67 @@ flowchart LR
 
   - I compare the arrival rate with the completion rate, and I look at the age of the oldest message. If consumers are busy and healthy, I scale the consumers within the downstream limit.
   - If failures and retries are rising, I fix the dependency or move the poison message to the dead-letter queue. Adding consumers does not help a message that always fails.
+
+## System flow
+
+```mermaid
+flowchart LR
+  subgraph network [Network]
+    region[Region] --> az[Availability zones]
+    az --> vpc[VPC]
+    vpc --> public[Public subnet]
+    vpc --> private[Private subnet]
+    public --> igw[Internet gateway]
+    private --> nat[NAT gateway]
+    private --> endpoint[VPC endpoint]
+    sg[Security group] --> private
+    nacl[Network ACL] --> vpc
+  end
+  subgraph request [Request]
+    user[User] --> dns[DNS]
+    dns --> waf[WAF]
+    waf --> alb[ALB]
+    alb --> acm[ACM]
+    alb --> listener[Listener and target group]
+    listener --> health[Health check]
+    health --> ecs[ECS task]
+    private --> ecs
+  end
+  subgraph identity [Identity]
+    sso[Identity Center] --> role[Task role]
+    execRole[Execution role] --> ecs
+    ecs --> role
+    role --> policy[IAM policy and SCP]
+  end
+  subgraph data [Data]
+    role --> aurora[(Aurora)]
+    aurora --> replica[Read replica]
+    aurora --> proxy[RDS Proxy]
+    role --> dynamo[(DynamoDB)]
+    role --> cache[ElastiCache]
+    role --> s3[S3]
+    s3 --> presign[Pre-signed URL]
+    role --> sqs[SQS]
+    role --> sns[SNS]
+    role --> events[EventBridge]
+    events --> lambda[Lambda]
+    lambda --> apigw[API Gateway]
+  end
+  subgraph response [Response]
+    aurora --> ecs
+    dynamo --> ecs
+    cache --> ecs
+    s3 --> ecs
+    ecs --> alb
+    alb --> user
+  end
+  subgraph operate [Operate]
+    pipeline[CI/CD] --> ecr[ECR]
+    ecr --> ecs
+    secrets[Secrets Manager] --> ecs
+    terraform[Terraform state] --> vpc
+    ecs --> watch[CloudWatch]
+    ecs --> trail[CloudTrail]
+    ecs --> config[AWS Config]
+  end
+```

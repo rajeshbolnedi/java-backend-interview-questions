@@ -2,34 +2,6 @@
 
 10 questions. Each answer is one or two technical points.
 
-## System flow
-
-```mermaid
-flowchart LR
-  subgraph request [Request]
-    app[Application] --> template[Prompt template]
-    template --> system[System prompt]
-    system --> memory[Chat memory]
-    app --> retriever[Retriever]
-    retriever --> embed[Embedding model]
-    embed --> vectors[(Vector store)]
-    vectors --> chunks[Top chunks]
-    chunks --> rerank[Reranker]
-    memory --> window[Context window]
-    rerank --> window
-    window --> model[Model]
-    model --> schema[Tool schema]
-    schema --> tool[Tool]
-    tool --> validate[Argument check]
-    validate --> model
-  end
-  subgraph response [Response]
-    model2[Model] --> parser[Output parser]
-    parser --> memory2[Chat memory]
-    memory2 --> app2[Application]
-  end
-```
-
 - **What is LangChain4j, and how does it compare with Spring AI?**
 
   - Both are Java libraries that call many model providers through one API, and both give you memory, tools, RAG, and vector stores.
@@ -79,3 +51,38 @@ flowchart LR
 
   - An easy request goes to a smaller model. I cache a repeated answer, trim chat memory, and limit how many chunks I retrieve.
   - A timeout, a max token count, and a per-user rate limit stop one caller from running up the bill.
+
+## System flow
+
+```mermaid
+flowchart LR
+  subgraph ingest [Index]
+    pdf[PDFs] --> split[Split]
+    split --> embed[Embedding model]
+    embed --> vectors[(Vector store)]
+  end
+  subgraph request [Request]
+    app[Java application] --> guard[Input guardrail]
+    guard --> ai[AI Service]
+    ai --> memory[Chat memory]
+    ai --> retrieve[Retriever]
+    retrieve --> vectors
+    vectors --> chunks[Top chunks]
+    chunks --> rerank[Reranker]
+    memory --> window[Context window]
+    rerank --> window
+    window --> model[Model]
+    model --> tool[Tool]
+    tool --> model
+  end
+  subgraph response [Response]
+    model --> parser[Output parser]
+    parser --> out[Output guardrail]
+    out --> stream[Stream or response]
+    stream --> app
+    parser --> memory
+    app --> cache[Answer cache]
+    app --> limit[Timeout and rate limit]
+    app --> monitor[Latency and cost]
+  end
+```

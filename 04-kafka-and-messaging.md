@@ -2,36 +2,6 @@
 
 134 questions. Each answer is one or two technical points.
 
-## System flow
-
-```mermaid
-flowchart LR
-  subgraph publish [Publish]
-    app[Producer app] --> serializer[Serializer]
-    serializer --> partitioner[Partitioner]
-    partitioner --> producer[Producer client]
-    producer --> broker[Broker]
-    broker --> topic[Topic]
-    topic --> partition[Partition]
-    partition --> leader[Leader replica]
-    leader --> isr[In-sync replicas]
-    isr --> ack[Replica ack]
-    ack --> producer
-    producer --> app
-  end
-  subgraph consume [Consume]
-    leader2[Leader replica] --> fetch[Fetch request]
-    fetch --> group[Consumer group]
-    group --> deserializer[Deserializer]
-    deserializer --> consumer[Consumer app]
-    consumer --> process[Business handler]
-    process --> offset[Offset commit]
-    offset --> broker2[Broker]
-    process --> retry[Retry topic]
-    retry --> dlq[Dead-letter topic]
-  end
-```
-
 ### Fundamentals
 
 - **What is Apache Kafka? Why is Kafka significant to use?**
@@ -719,3 +689,45 @@ flowchart LR
 
   - Read it as the code page the sender used. Decoding EBCDIC as UTF-8 produces the wrong characters.
   - After that decode, the Java string is Unicode, and I can write it out as UTF-8. The conversion happens at the edge, once.
+
+## System flow
+
+```mermaid
+flowchart LR
+  subgraph publish [Publish]
+    app[Producer app] --> template[KafkaTemplate]
+    template --> serializer[Serializer]
+    serializer --> key[Partitioner and key]
+    key --> producer[Producer]
+    producer --> leader[Leader replica]
+    leader --> isr[In-sync replicas]
+    isr --> leader
+    leader --> producer
+    producer --> app
+  end
+  subgraph cluster [Cluster]
+    kraft[KRaft] --> broker[Broker]
+    broker --> topic[Topic]
+    topic --> partition[Partition log]
+    partition --> leader
+  end
+  subgraph consume [Consume]
+    leader --> group[Consumer group]
+    group --> listener[KafkaListener]
+    listener --> deser[Deserializer]
+    deser --> handler[Handler]
+    handler --> db[(Database)]
+    db --> handler
+    handler --> offset[Offset commit]
+    offset --> broker
+    handler --> retry[Retry]
+    retry --> dlq[Dead-letter topic]
+  end
+  subgraph other [Streams and MQ]
+    partition --> streams[Kafka Streams]
+    streams --> partition
+    connect[Connect] --> topic
+    mq[MQ queue manager] --> java[Java consumer]
+    java --> mq
+  end
+```

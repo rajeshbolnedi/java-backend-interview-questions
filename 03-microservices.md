@@ -2,36 +2,6 @@
 
 73 questions. Each answer is one or two technical points.
 
-## System flow
-
-```mermaid
-flowchart LR
-  subgraph request [Request]
-    client[Client] --> dns[DNS]
-    dns --> edge[Edge proxy]
-    edge --> gateway[API gateway]
-    gateway --> limit[Rate limit]
-    limit --> auth[Authentication]
-    auth --> discovery[Service discovery]
-    discovery --> serviceA[Service]
-    serviceA --> breaker[Circuit breaker]
-    breaker --> dbA[(Own database)]
-    serviceA --> outbox[Outbox]
-    outbox --> broker[Message broker]
-    broker --> serviceB[Other service]
-    serviceB --> dbB[(Own database)]
-  end
-  subgraph response [Response]
-    dbB2[(Own database)] --> serviceB2[Other service]
-    serviceB2 --> broker2[Message broker]
-    broker2 --> serviceA2[Service]
-    dbA2[(Own database)] --> serviceA2
-    serviceA2 --> gateway2[API gateway]
-    gateway2 --> edge2[Edge proxy]
-    edge2 --> client2[Client]
-  end
-```
-
 ### Fundamentals
 
 - **What are microservices? Explain how you implement microservice architecture using Spring Boot.**
@@ -410,3 +380,49 @@ flowchart LR
 
   - A signed JWT stays valid until it expires, so access tokens are short-lived. Logout and a stolen-token response revoke the refresh token at the identity provider.
   - For an immediate block I keep a deny list of token ids, or I change the user's token version and reject tokens issued before that change. A long-lived access token with no revoke path is the risk.
+
+## System flow
+
+```mermaid
+flowchart LR
+  subgraph request [Request]
+    ui[SPA] --> idp[Identity provider]
+    idp --> ui
+    ui --> gateway[API gateway]
+    gateway --> limit[Rate limit]
+    limit --> jwt[JWT validation]
+    jwt --> serviceA[Service]
+    serviceA --> mtls[mTLS]
+    mtls --> serviceB[Other service]
+  end
+  subgraph data [Data]
+    serviceA --> dbA[(Own database)]
+    dbA --> serviceA
+    serviceB --> dbB[(Own database)]
+    dbB --> serviceB
+    serviceA --> breaker[Circuit breaker and bulkhead]
+    breaker --> external[Third-party API]
+    external --> breaker
+  end
+  subgraph async [Async]
+    serviceA --> outbox[Outbox]
+    outbox --> broker[Message broker]
+    broker --> inbox[Inbox and idempotency]
+    inbox --> serviceB
+    serviceA --> saga[Saga]
+    saga --> serviceB
+    serviceB --> compensate[Compensation]
+    compensate --> serviceA
+  end
+  subgraph response [Response]
+    serviceB --> mtls
+    mtls --> serviceA
+    serviceA --> gateway
+    gateway --> ui
+    serviceA --> trace[Trace, logs, metrics]
+    serviceB --> trace
+    broker --> trace
+    scale[Load balancer] --> serviceA
+    scale --> serviceB
+  end
+```

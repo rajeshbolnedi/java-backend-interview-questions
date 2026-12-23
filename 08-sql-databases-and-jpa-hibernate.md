@@ -2,39 +2,6 @@
 
 77 questions. Each answer is one or two technical points.
 
-## System flow
-
-```mermaid
-flowchart LR
-  subgraph request [Request]
-    app[Application] --> pool[Connection pool]
-    pool --> conn[Connection]
-    conn --> session[Session]
-    session --> parser[SQL parser]
-    parser --> rewrite[Rewriter]
-    rewrite --> planner[Query planner]
-    planner --> optimizer[Optimizer]
-    optimizer --> executor[Executor]
-    executor --> buffer[Buffer cache]
-    buffer --> index[Index]
-    index --> heap[Table pages]
-    heap --> disk[(Disk)]
-  end
-  subgraph response [Response]
-    disk2[(Disk)] --> heap2[Table pages]
-    heap2 --> rows[Matching rows]
-    rows --> lock[Row lock]
-    lock --> wal[Write-ahead log]
-    wal --> executor2[Executor]
-    executor2 --> conn2[Connection]
-    conn2 --> app2[Application]
-    app2 --> commit[Commit or rollback]
-    commit --> disk2
-    disk2 --> ack[Ack]
-    ack --> app2
-  end
-```
-
 ### SQL Queries
 
 - **What is SQL, and how is it different from a NoSQL database?**
@@ -431,3 +398,45 @@ JPA and Hibernate questions are in [Spring Data JPA & Hibernate](14-spring-data-
 
   - A function returns a value and can be used in a SQL expression. It should not change data if you call it from SQL.
   - A procedure does not return a value through the return keyword. It takes `IN` and `OUT` parameters and is the place for a change.
+
+## System flow
+
+```mermaid
+flowchart LR
+  subgraph request [Request]
+    app[Spring Boot] --> ds[DataSource]
+    ds --> pool[Connection pool]
+    pool --> jdbc[JDBC]
+    jdbc --> stmt[PreparedStatement]
+    stmt --> parser[Parser]
+    parser --> planner[Planner]
+    planner --> index[Index]
+    index --> tables[Tables and joins]
+    tables --> db[(Database)]
+  end
+  subgraph response [Response]
+    db --> tables
+    tables --> rows[Rows]
+    rows --> stmt
+    stmt --> jdbc
+    jdbc --> app
+  end
+  subgraph tx [Transaction]
+    app --> begin[Begin]
+    begin --> isolate[Isolation]
+    isolate --> lock[Lock]
+    lock --> wal[Write-ahead log]
+    wal --> commit[Commit or rollback]
+    commit --> db
+    db --> commit
+  end
+  subgraph schema [Schema]
+    migrate[Flyway or Liquibase] --> db
+    ddl[DDL] --> tables
+    tables --> view[View]
+    tables --> part[Partition]
+    proc[PL/SQL] --> db
+    role[Role] --> db
+    pii[Encryption and masking] --> tables
+  end
+```

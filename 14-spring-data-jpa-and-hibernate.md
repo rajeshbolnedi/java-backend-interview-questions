@@ -2,35 +2,6 @@
 
 54 questions. Each answer is one or two technical points.
 
-## System flow
-
-```mermaid
-flowchart LR
-  subgraph write [Write]
-    repo[Repository] --> query[Query method]
-    query --> em[Entity manager]
-    em --> context[Persistence context]
-    context --> cache1[First-level cache]
-    cache1 --> entity[Managed entity]
-    entity --> dirty[Dirty check]
-    dirty --> flush[Flush]
-    flush --> generator[SQL generator]
-    generator --> jdbc[JDBC]
-    jdbc --> pool[Connection pool]
-    pool --> db[(Database)]
-    tx[Transaction] --> commit[Commit]
-    commit --> flush
-  end
-  subgraph read [Read]
-    db2[(Database)] --> pool2[Connection pool]
-    pool2 --> jdbc2[JDBC]
-    jdbc2 --> result[Result set]
-    result --> hydrate[Hydration]
-    hydrate --> context2[Persistence context]
-    context2 --> repo2[Repository]
-  end
-```
-
 ### JPA, Hibernate, and Spring Data
 
 - **What is the difference between JPA, Hibernate, and Spring Data JPA?**
@@ -310,3 +281,38 @@ flowchart LR
 
   - `@DataJpaTest` loads JPA and the repositories, and rolls each test back. I use Testcontainers when the query depends on PostgreSQL behavior H2 will not catch.
   - The test asserts the rows the query returns. A mock of the repository does not test the query.
+
+## System flow
+
+```mermaid
+flowchart LR
+  subgraph request [Request]
+    service[Transactional service] --> repo[Repository]
+    repo --> query[JPQL or derived query]
+    query --> em[EntityManager]
+    em --> pc[Persistence context]
+    pc --> cache1[First-level cache]
+    cache1 --> entity[Managed entity]
+    entity --> fetch[Fetch and entity graph]
+  end
+  subgraph write [Write]
+    entity --> dirty[Dirty check]
+    dirty --> flush[Flush]
+    flush --> sql[SQL and JDBC batch]
+    sql --> jdbc[JDBC]
+    jdbc --> db[(Database)]
+    service --> lock[Version or pessimistic lock]
+    lock --> commit[Commit]
+    commit --> flush
+  end
+  subgraph response [Response]
+    db --> jdbc
+    jdbc --> hydrate[Hydrate entity]
+    hydrate --> pc
+    pc --> cache2[Second-level cache]
+    cache2 --> pc
+    pc --> repo
+    repo --> service
+    db --> commit
+  end
+```
