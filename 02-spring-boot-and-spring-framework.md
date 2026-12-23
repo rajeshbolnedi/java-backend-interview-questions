@@ -1,6 +1,6 @@
 # Spring Boot & Spring Framework
 
-140 questions. Each answer is one or two technical points.
+143 questions. Each answer is one or two technical points.
 
 ### Basics & Core Concepts
 
@@ -349,6 +349,11 @@
   - Two `DataSource` beans, each with its own `EntityManagerFactory` and transaction manager.
   - Each `@EnableJpaRepositories` points at one entity manager and one package. A repository then talks to only that database.
 
+- **What database configurations does Spring Boot support?**
+
+  - Boot can use an embedded database such as H2, or an external database through the datasource URL, username, and driver.
+  - JDBC and JPA are both supported. A second database is a second `DataSource`, not a change in the controller.
+
 - **What is the `DispatcherServlet`, and what is the path of a request from client to database?**
 
   - `DispatcherServlet` is the front controller. It chooses the controller method from the request.
@@ -644,6 +649,11 @@
   - WebSocket is a long-lived two-way connection. Spring supports it with STOMP over WebSocket and `@EnableWebSocketMessageBroker`.
   - `@ServerEndpoint` is the raw Jakarta WebSocket API. I use Spring's messaging model unless I am tying into an existing JSR-356 endpoint.
 
+- **How do you create a WebSocket application with Spring Boot?**
+
+  - Add `spring-boot-starter-websocket`, enable the message broker, and register the endpoint the browser connects to.
+  - A `@MessageMapping` method handles the incoming message. The reply goes to a topic the client has subscribed to.
+
 - **How do you enable caching in Spring Boot, and how does it work with providers like Redis?**
 
   - `@EnableCaching` and `@Cacheable` on a read method. `@CacheEvict` on the write.
@@ -665,6 +675,11 @@
   - `spring.main.lazy-initialization=true` is a diagnostic, not the production fix. It shows whether startup is paying for beans the first request does not need.
 
 ### Spring Cloud
+
+- **How does Spring Boot help you build microservices?**
+
+  - Each service is its own Boot application with an embedded server, so it can be built and deployed separately.
+  - Starters cover the web layer and the database. Actuator exposes health. Spring Cloud then adds discovery, shared config, and a gateway.
 
 - **What is Spring Cloud? How does it relate to Spring Boot?**
 
