@@ -1,6 +1,6 @@
 # React / Frontend
 
-27 questions. Each answer is what you would say out loud.
+71 questions. Each answer is what you would say out loud.
 
 - Walk through the end-to-end authentication flow using Spring Security with JWT, starting from the React frontend.
 
@@ -115,3 +115,185 @@
 - What does the frontend pipeline run before production?
 
   A pull request installs dependencies, builds, and runs the unit tests plus the critical end-to-end tests. The merge publishes the hashed build to the static host or CDN.
+
+### React basics that interviews still ask
+
+- What is React, and why use it for a frontend?
+
+  React builds the UI from components and re-renders the parts whose data changed. I use it when the screen is interactive and the team already works in JavaScript or TypeScript.
+
+- How is React different from Angular?
+
+  React is a UI library. Routing, forms, and HTTP are separate choices. Angular is a full framework with those pieces, dependency injection, and TypeScript built in.
+
+- What is JSX?
+
+  JSX is HTML-like syntax inside JavaScript. The compiler turns it into `React.createElement` calls. I use it because the markup and the data it shows stay in one component.
+
+- What are state and props?
+
+  Props are inputs from the parent and the child does not change them. State is data the component owns and updates with `useState` or a reducer. A state change re-renders that component.
+
+- How does `useState` work?
+
+  `useState` returns the current value and a setter. Calling the setter schedules a re-render with the new value. The next render sees that new value. I pass a function to the setter when the next value depends on the previous one.
+
+- What is lifting state up?
+
+  When two siblings need the same value, I move that state to their parent and pass it down. Each child receives the value and a callback to request a change.
+
+- What are the class component lifecycle methods?
+
+  `constructor` sets initial state. `render` returns the UI. `componentDidMount` runs after the first paint, `componentDidUpdate` after a later render, and `componentWillUnmount` cleans up. New code uses hooks for the same moments.
+
+- How do you fetch data with hooks?
+
+  I start the request in `useEffect`, store the result in state, and ignore or abort it if the component unmounts. In the app I prefer React Query so loading, error, and cache are not rebuilt in every screen.
+
+- What is the Context API?
+
+  Context passes a value to descendants without threading props through every layer. I use it for the current user, theme, or locale. A value that changes often belongs in a store or a query cache, because every consumer re-renders.
+
+- What is `React.memo`, and how is it different from `PureComponent`?
+
+  `React.memo` skips a function component re-render when its props are shallow-equal to the last props. `PureComponent` does the same shallow check for a class component. Both fail if a parent passes a new object or function every time.
+
+- What is reconciliation?
+
+  Reconciliation is React comparing the new element tree with the previous one and updating only the DOM that changed. Keys tell React which list item is which across that comparison.
+
+- How do you style a React app?
+
+  A component can use a CSS file, a CSS module, or a CSS-in-JS library. I pick one approach per app. Inline styles are for a value that truly depends on state, not for the whole layout.
+
+- What is React Router, and how do you make a dynamic route?
+
+  React Router maps a URL to a component without a full page reload. A path such as `/claims/:id` is dynamic, and `useParams` reads the id. `useNavigate` changes the route from code.
+
+- What is a higher-order component?
+
+  A higher-order component is a function that takes a component and returns a new one with extra behavior, such as requiring a login. Hooks replaced most of these wrappers.
+
+- How do you handle a form in React?
+
+  A controlled form keeps each field in state and validates on change or submit. For a large form I use React Hook Form so typing does not re-render the whole form.
+
+- What is a React fragment?
+
+  A fragment groups children without adding an extra DOM node. I use `<>...</>` when a component must return several elements and the parent layout cannot tolerate a wrapper `div`.
+
+- What is an error boundary?
+
+  An error boundary is a class component that catches a render error in its children and shows a fallback. It does not catch errors in event handlers or in async code. Those I handle where they happen.
+
+### Redux
+
+- What is Redux, and what are its three principles?
+
+  Redux keeps shared client state in one store. The state is read-only except through an action, changes are made by pure reducers, and there is one store.
+
+- What is an action, a reducer, and the store?
+
+  An action is a plain object with a `type` and optional payload. A reducer takes the current state and the action and returns the next state. The store holds that state and accepts `dispatch`.
+
+- What is Redux middleware, and what does redux-thunk do?
+
+  Middleware sits between `dispatch` and the reducer. Thunk lets an action creator return a function, so it can call an API and then dispatch the success or failure action. The reducer stays synchronous.
+
+- How do `useSelector` and `useDispatch` connect a component to Redux?
+
+  `useSelector` reads a slice and re-renders when that slice changes. `useDispatch` returns the store's `dispatch`. I select the smallest slice the component needs so an unrelated update does not re-render it.
+
+- What does Redux Toolkit change?
+
+  Toolkit is the current way to write Redux. `createSlice` generates actions and a reducer, and Immer lets the reducer code look mutable while the stored state stays immutable. I use it instead of hand-written action types.
+
+### More React and Redux questions
+
+- What is a React component, and how do you create one?
+
+  A component is a function that takes props and returns JSX. I name it with a capital letter and export it. A class component is the older form, with `render` returning the JSX.
+
+- How do you handle an event in React?
+
+  I pass a function, such as `onClick={handleSave}`. React calls it with the event. I do not call `handleSave()` in the JSX unless I wrap it, because that would run on every render.
+
+- How do you pass data between components?
+
+  A parent passes data down as props. A child asks the parent to change data by calling a callback prop. Components that are not related share context, a store, or a query cache.
+
+- How does a child update a parent component?
+
+  The parent owns the state and passes a setter down. The child calls that function with the new value. The child does not reach into the parent's state directly.
+
+- What is the `children` prop?
+
+  `children` is whatever is placed between a component's opening and closing tags. A layout or a card uses it to wrap content it does not know in advance.
+
+- What is a render prop?
+
+  A render prop is a function prop that returns the UI to show. The parent owns the behavior, and the caller decides the markup. Custom hooks replaced most render props.
+
+- How do you guard a route in React?
+
+  A wrapper reads the auth state and renders the page or redirects to login. The API still enforces the rule. A hidden route is not security.
+
+- What is a React portal?
+
+  A portal renders children into a DOM node outside the parent, usually `document.body`. I use it for a modal or a tooltip so overflow and stacking on the parent do not clip it.
+
+- How do you type props in a React TypeScript component?
+
+  I define an interface for the props and use it on the function: `function ClaimCard({ id }: ClaimCardProps)`. Optional fields use `?`. I do not type props as `any`.
+
+- How do you upload a file from React?
+
+  The input is `type="file"`. I put the file in `FormData` and post it. I do not set `Content-Type` myself, because the browser adds the multipart boundary.
+
+- How do you make a React app accessible?
+
+  I use real buttons and labels, keep focus visible, and give images alt text. ARIA is for a widget HTML cannot express. A `div` with an `onClick` is not a button.
+
+- How do you add more than one language to a React app?
+
+  Strings live in message files, and a library such as `react-intl` picks the locale. Dates and numbers are formatted for that locale. I do not hard-code English in the component.
+
+- How do you structure a large React app?
+
+  I group by feature: the screen, its hooks, and its API calls live together. Shared UI goes in a small components folder. The route file only wires pages.
+
+- How is Redux different from local component state?
+
+  Local state belongs to one component. Redux holds state that many screens read and update through actions. A form field stays local. The signed-in user and a multi-step workflow can go in the store.
+
+- Why must Redux state be immutable?
+
+  Redux and `useSelector` detect a change by reference. Mutating the old object can leave the UI showing stale data. I return a new object, or I let Toolkit's Immer do that.
+
+- What does `combineReducers` do?
+
+  It joins slice reducers into one root reducer. Each slice owns one key of the state. Toolkit's `configureStore` does this from the reducer map.
+
+- What is a selector, and what does Reselect add?
+
+  A selector reads a value from the store. Reselect memoizes a derived value so the component does not recompute it, and does not re-render, when the inputs did not change.
+
+- How is redux-saga different from redux-thunk?
+
+  Thunk runs an async function and dispatches plain actions. Saga listens for actions and runs a generator, which is easier when the flow must cancel, debounce, or race. I use thunk or RTK Query unless the workflow needs that.
+
+- What does the React-Redux `Provider` do?
+
+  `Provider` puts the store on context so `useSelector` and `useDispatch` can reach it. It wraps the app once, near the root.
+
+- Why normalize Redux state?
+
+  A normalized store keeps each entity once, keyed by id, and lists hold ids. Updating one claim then changes one object. Nested copies drift out of sync.
+
+- How do you test a reducer?
+
+  A reducer is a pure function. I call it with a state and an action and assert the next state. I do not render a component to test that.
+
+- Should an access token live in the Redux store?
+
+  No. Store state is readable from JavaScript and often logged by DevTools. I keep the access token in memory and the refresh token in an HttpOnly cookie. Redux can hold the user profile, not the secret.

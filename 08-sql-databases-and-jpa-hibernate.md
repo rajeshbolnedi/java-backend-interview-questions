@@ -1,8 +1,143 @@
 # SQL & Databases
 
-50 questions. Each answer is one or two technical points.
+77 questions. Each answer is one or two technical points.
 
 ### SQL Queries
+
+- **What is SQL, and how is it different from a NoSQL database?**
+
+  - SQL is the language for a relational database: tables, rows, and queries. The schema is declared, and a transaction can update several tables together.
+  - A NoSQL store, such as MongoDB, keeps documents or keys and relaxes the fixed schema. I use SQL when the data has relationships and money or status must stay consistent.
+
+- **What are DDL, DML, and DCL?**
+
+  - DDL changes structure: `CREATE`, `ALTER`, `DROP`. DML changes rows: `SELECT`, `INSERT`, `UPDATE`, `DELETE`.
+  - DCL grants access: `GRANT` and `REVOKE`. A migration file is mostly DDL plus the DML that backfills data.
+
+- **What are a primary key and a foreign key?**
+
+  - A primary key uniquely identifies a row and cannot be null. A foreign key points at a primary key in another table and keeps the relationship valid.
+  - I add an index on the foreign key when queries filter or join on it. The database does not always create that index for me.
+
+- **What do `GROUP BY`, `ORDER BY`, and aggregate functions do?**
+
+  - `GROUP BY` collapses rows that share a value. `COUNT`, `SUM`, `AVG`, `MIN`, and `MAX` compute one result per group. `HAVING` filters those groups.
+  - `ORDER BY` sorts the result. A column in the select list must be grouped or aggregated.
+
+- **How do you insert and update rows?**
+
+  - `INSERT INTO account (id, status) VALUES (1, 'OPEN')` adds a row. `UPDATE account SET status = 'CLOSED' WHERE id = 1` changes matching rows.
+  - An `UPDATE` without `WHERE` changes every row. I check the predicate before I run it.
+
+- **What is a view, and how is it different from a materialized view?**
+
+  - A view is a stored query. Reading it runs that query. It does not store a second copy of the rows.
+  - A materialized view stores the result and must be refreshed. I use it for a heavy report that can be slightly stale.
+
+- **How do you handle `NULL` in SQL?**
+
+  - `NULL` means unknown. `= NULL` is never true. I use `IS NULL` or `IS NOT NULL`.
+  - `COALESCE(a, b)` returns the first non-null value. An aggregate such as `COUNT(column)` skips nulls. `COUNT(*)` counts rows.
+
+- **What is the difference between `UNION` and `UNION ALL`?**
+
+  - `UNION` appends two result sets and removes duplicate rows. `UNION ALL` keeps duplicates and is cheaper.
+  - Both sides must return the same number of columns with compatible types. I use `UNION ALL` unless I need the duplicate removed.
+
+- **What is a CTE, and when do you use a window function?**
+
+  - A CTE is a named subquery in a `WITH` clause. It makes a multi-step query readable. A recursive CTE walks a parent-child tree.
+  - A window function such as `ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY created_at DESC)` computes a value per row without collapsing the group.
+
+- **What is a transaction, and what do commit and rollback do?**
+
+  - A transaction is a unit of work. `COMMIT` makes every change in it permanent. `ROLLBACK` undoes them.
+  - If the connection drops before commit, the database rolls the transaction back. I keep the transaction short.
+
+- **What are transaction isolation levels?**
+
+  - Read uncommitted can see another transaction's uncommitted write. Read committed sees only committed data. Repeatable read keeps a row stable for the transaction. Serializable behaves as if transactions ran one at a time.
+  - Higher isolation reduces anomalies and increases locking or retries. I use the database default unless a specific race needs more.
+
+- **How do you find the second highest salary?**
+
+  - `SELECT MAX(salary) FROM employee WHERE salary < (SELECT MAX(salary) FROM employee)`.
+  - `DENSE_RANK` also works when I need the Nth distinct salary: rank the salaries and keep rank 2.
+
+- **How do you model a many-to-many relationship?**
+
+  - A join table holds the two foreign keys, and the pair is the primary key. `student_course(student_id, course_id)` is the usual shape.
+  - I do not store a comma-separated list of ids in one column. That list cannot be joined or constrained cleanly.
+
+- **What is a database deadlock, and how do you resolve it?**
+
+  - A deadlock is two transactions each waiting on a lock the other holds. The database detects it and rolls one of them back.
+  - I lock rows in the same order in every code path, keep transactions short, and retry the rolled-back transaction.
+
+- **What is the difference between `CHAR`, `VARCHAR`, and `TEXT`?**
+
+  - `CHAR(n)` is fixed length and pads the rest. `VARCHAR(n)` stores up to n characters and uses only the length written.
+  - `TEXT` is for a long value with no small fixed limit. I use `VARCHAR` for names and codes, and I do not store a status in `TEXT`.
+
+- **How do `BETWEEN`, `IN`, and `LIKE` work?**
+
+  - `BETWEEN a AND b` matches a range, inclusive. `IN (...)` matches a list. `LIKE` matches a pattern: `%` is any length and `_` is one character.
+  - A leading `%` in `LIKE` usually cannot use a normal index. I avoid it on a large table.
+
+- **How do you use `CASE` in SQL?**
+
+  - `CASE WHEN status = 'OPEN' THEN 1 ELSE 0 END` returns a value per row. I use it to label a result or to count a condition inside `SUM`.
+  - The branches should return the same type.
+
+- **How do you paginate a SQL query?**
+
+  - `ORDER BY id LIMIT 20 OFFSET 40` returns page 3. A large offset still walks the skipped rows.
+  - For a deep page I use keyset pagination: `WHERE id > :last_id ORDER BY id LIMIT 20`.
+
+- **What is a trigger, and when should you use one?**
+
+  - A trigger runs automatically on insert, update, or delete. It can write an audit row the application might forget.
+  - I keep triggers small. Business rules hidden in triggers are hard to test and surprise the next developer.
+
+- **What is database sharding?**
+
+  - Sharding splits rows across databases by a key, such as customer id. Each shard holds part of the data.
+  - A query that does not include the shard key must ask every shard. I shard only after one database cannot hold the load.
+
+- **What is the difference between OLTP and OLAP?**
+
+  - OLTP is the operational system: short transactions, current rows, many users. OLAP is analytics: large scans, history, and aggregates.
+  - I do not run a heavy report on the OLTP primary if it slows the payments path. The report reads a replica or a warehouse.
+
+- **What is denormalization, and when do you use it?**
+
+  - Denormalization stores a repeated value so a read does not join. A claim row might keep the customer name that was printed on it.
+  - I denormalize for a measured read problem, and I decide how the copy is updated. Normalization stays the default for data that must stay consistent.
+
+- **How do you calculate a running total?**
+
+  - `SUM(amount) OVER (PARTITION BY account_id ORDER BY posted_at)` adds each row to the total so far for that account.
+  - The window keeps every row. `GROUP BY` would collapse them.
+
+- **How do you store hierarchical data in SQL?**
+
+  - An adjacency list stores `parent_id` on each row. A recursive CTE walks the tree.
+  - For a deep tree that is read often, a closure table stores every ancestor-descendant pair. I do not scan the whole table in application code to build the tree.
+
+- **What are database roles?**
+
+  - A role is a named set of privileges. I grant the role to users instead of granting each table to each person.
+  - The application user can read and write its schema. It is not a superuser.
+
+- **What is a partitioned table?**
+
+  - Partitioning splits one logical table by a key, often a date. A query for one month reads one partition, and old data can be dropped by dropping the partition.
+  - The partition key must match how the table is queried. Partitioning is not a substitute for an index.
+
+- **What is ETL?**
+
+  - Extract reads from the source, transform cleans and reshapes the rows, and load writes them to the warehouse or the target table.
+  - I make the load idempotent so a rerun does not double the data. A failed step is logged and retried from that step.
 
 - **Write an SQL query that joins three related tables, filters by specific values, and selects a few columns from each.**
 

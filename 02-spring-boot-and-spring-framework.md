@@ -1,6 +1,6 @@
 # Spring Boot & Spring Framework
 
-120 questions. Each answer is one or two technical points.
+140 questions. Each answer is one or two technical points.
 
 ### Basics & Core Concepts
 
@@ -55,6 +55,11 @@
   - The parent manages dependency versions so starters stay compatible with each other.
 
 ### Dependency Injection & Beans
+
+- **What is Inversion of Control, and what is the `ApplicationContext`?**
+
+  - Inversion of Control means the container creates objects and supplies their dependencies. The class does not call `new` for them.
+  - `ApplicationContext` is that container. It reads the configuration, creates the beans, and applies injection, AOP, and events.
 
 - **What is Dependency Injection in Spring Boot?**
 
@@ -129,6 +134,101 @@
 
   - AOP runs code around a method without putting that code in the method. Spring does it with a proxy.
   - `@Transactional` and method security are the uses that matter. I do not add a custom aspect unless the cross-cutting rule is real.
+
+- **What are a join point, a pointcut, and an advice in Spring AOP?**
+
+  - A join point is a place advice can run, and in Spring that is a method call. A pointcut is the expression that selects those methods.
+  - Advice is the code that runs. `@Before`, `@After`, `@AfterReturning`, `@AfterThrowing`, and `@Around` are the advice types. `@Around` can skip the method or change its result.
+
+- **What is the difference between `@Bean` and `@Component`?**
+
+  - `@Component` marks a class so component scanning registers it. `@Bean` marks a method on a `@Configuration` class, and the return value becomes the bean.
+  - I use `@Bean` for a type I do not own, such as a client from a library. I use `@Component` for my own classes.
+
+- **What does `SpringApplication.run` do, and which properties file does Boot load by default?**
+
+  - `SpringApplication.run` creates the context, applies auto-configuration, and starts the embedded server.
+  - Boot loads `application.properties` or `application.yml` from the classpath. A profile file such as `application-prod.yml` overrides it when that profile is active.
+
+- **What is Spring Expression Language?**
+
+  - SpEL evaluates an expression at runtime, such as `#{...}` in a value or a security rule. `@PreAuthorize("hasRole('ADMIN')")` and `@Value("#{...}")` use it.
+  - I keep SpEL short. A long rule belongs in a method, not in an annotation string.
+
+- **How do you schedule a task in Spring?**
+
+  - `@EnableScheduling` and `@Scheduled` on a method. `fixedDelay` waits after the previous run finishes. `cron` uses a cron expression.
+  - On more than one instance the same job runs on each instance unless a lock, such as ShedLock, lets only one run.
+
+- **What is the difference between `@Cacheable`, `@CachePut`, and `@CacheEvict`?**
+
+  - `@Cacheable` returns the cached value and skips the method on a hit. `@CachePut` always runs the method and writes the result into the cache.
+  - `@CacheEvict` removes an entry, usually after a write. The key must match the key `@Cacheable` used, or the stale value stays.
+
+- **What is `JdbcTemplate`, and what is `DataAccessException`?**
+
+  - `JdbcTemplate` runs SQL and maps rows, and it closes the statement and the connection handling. I use it when the query is SQL and a JPA repository is the wrong fit.
+  - Spring translates vendor SQL errors into `DataAccessException`, so the service catches one hierarchy instead of a database-specific error code.
+
+- **What is a Principal in Spring Security?**
+
+  - The `Principal` is the authenticated user on the current request. In a controller I inject `Authentication` or use `@AuthenticationPrincipal`.
+  - The name and the authorities come from the token or the session. I do not trust a user id sent in the request body.
+
+- **How do you expose a custom metric with Actuator?**
+
+  - I register a Micrometer `Counter`, `Timer`, or `Gauge` and increment it where the business event happens. Actuator exposes it on `/actuator/metrics` or the Prometheus endpoint.
+  - The metric name stays stable, and I tag it with a small set of values. A tag per user id creates too many time series.
+
+- **What is backpressure in a reactive stream?**
+
+  - Backpressure is the consumer telling the producer to slow down when it cannot keep up. Without it, a fast source fills memory.
+  - In WebFlux the subscriber requests a number of items. I do not call a blocking JDBC driver on that thread, because it defeats the non-blocking path.
+
+- **What is Spring Batch chunk processing?**
+
+  - A chunk job reads items, processes them, and writes the chunk in one transaction. A failure rolls back that chunk, not the whole file.
+  - I use it for a nightly import. A request-path API is the wrong place for a batch job.
+
+- **How do you deploy a Spring Boot app in a container?**
+
+  - The image contains the JAR and a Java runtime, and the container gets config from environment variables or a mounted secret. The process listens on the port the platform expects and handles `SIGTERM` so in-flight requests can finish.
+  - Health checks use Actuator. I do not bake the production password into the image.
+
+- **What is a cross-cutting concern, and how do you enable AOP in Spring?**
+
+  - A concern is one job, such as posting a claim. A cross-cutting concern cuts across jobs: logging, transactions, security. AOP keeps that code out of each method.
+  - `@EnableAspectJAutoProxy` turns AOP on, and `@Aspect` marks the class. Boot enables it when the AOP starter is on the classpath.
+
+- **What is the template pattern in Spring JDBC?**
+
+  - `JdbcTemplate` owns the repeated steps: open the connection, run the statement, translate the error, and close the resources. My code supplies the SQL and the row mapping.
+  - That is why I do not write the `try/finally` close logic around every query.
+
+- **What happened to `WebSecurityConfigurerAdapter`?**
+
+  - It was the old base class for Spring Security configuration. It is removed. I declare a `SecurityFilterChain` bean and configure the `HttpSecurity` object.
+  - A Boot 3 app that still extends the adapter will not compile.
+
+- **How does Spring support internationalization?**
+
+  - Message files such as `messages.properties` and `messages_fr.properties` hold the text. `MessageSource` resolves a key for the request locale.
+  - The locale comes from `Accept-Language` or a user setting. I do not hard-code the English sentence in the controller.
+
+- **How do you store a password in a Spring application?**
+
+  - I never store the raw password. Spring Security's `PasswordEncoder`, usually BCrypt, hashes it. Login compares the hash.
+  - The database password itself comes from a secret store or an environment variable, not from a committed properties file.
+
+- **What is the difference between Spring Integration and Spring Batch?**
+
+  - Spring Batch runs a finite job: read a file, process chunks, write the result, then stop. Spring Integration moves messages between systems with channels, filters, and routers.
+  - A nightly import is Batch. A flow that reacts to a file drop or a queue message is Integration.
+
+- **How does Spring support GraphQL, and when is it better than REST?**
+
+  - Spring for GraphQL maps a schema to controller methods. The client asks for the fields it needs in one request.
+  - I use GraphQL when screens need different shapes of the same graph. A simple resource API stays REST, because caching and authorization are easier to reason about.
 
 ### Auto Configuration & Properties
 
