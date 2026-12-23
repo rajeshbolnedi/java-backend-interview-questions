@@ -1,6 +1,6 @@
 # Java Backend Interview Questions
 
-Questions from real project work, grouped by category. Additional questions from the [Java Backend Engineering](https://www.linkedin.com/newsletters/java-backend-engineering-7479963101006774272/) newsletter are filed in the matching categories. Answers are short study notes.
+Questions from real project work, grouped by category.
 
 ## Categories
 
